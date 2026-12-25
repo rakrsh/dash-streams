@@ -1,5 +1,7 @@
 """Unit tests for dash-streams Python helpers."""
 
+from pathlib import Path
+
 import pytest
 
 from dash_streams import (
@@ -66,3 +68,20 @@ def test_log_stream_rejects_invalid_configuration(keyword: str, value: object) -
     kwargs = {"id": "logs", "url": "/stream/logs", keyword: value}
     with pytest.raises(ValueError):
         LogStream(**kwargs)
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ("single line", "data: single line\n\n"),
+        ("line1\r\nline2", "data: line1\ndata: line2\n\n"),
+        ({"kind": "log", "value": 1}, 'data: {"kind":"log","value":1}\n\n'),
+    ],
+)
+def test_format_sse_payload_variants(data: object, expected: str) -> None:
+    assert format_sse(SseEvent(data=data)) == expected
+
+
+def test_wheel_asset_manifest_is_published() -> None:
+    package_root = Path(__file__).parents[1] / "dash_streams"
+    assert (package_root / "dash_streams.min.js").is_file()
