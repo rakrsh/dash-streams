@@ -1,0 +1,76 @@
+"""Python wrapper for the dash-streams LogStream React component."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+from dash.development.base_component import Component
+
+
+class LogStream(Component):
+    """Bounded, browser-side streaming log viewer."""
+
+    _namespace = "dash_streams"
+    _type = "LogStream"
+    _valid_wildcard_attributes = []
+    _prop_names = [
+        "id",
+        "url",
+        "format",
+        "headers",
+        "max_items",
+        "max_bytes",
+        "overflow_policy",
+        "paused",
+        "height",
+        "throttle_ms",
+        "status",
+        "stats",
+        "last_cursor",
+        "error",
+    ]
+
+    def __init__(
+        self,
+        id: str,
+        url: str,
+        format: str = "text",
+        headers: Optional[Dict[str, str]] = None,
+        max_items: int = 5000,
+        max_bytes: int = 10 * 1024 * 1024,
+        overflow_policy: str = "drop-oldest",
+        paused: bool = False,
+        height: str = "400px",
+        throttle_ms: int = 500,
+        status: Optional[str] = None,
+        stats: Optional[Dict[str, Any]] = None,
+        last_cursor: Optional[str] = None,
+        error: Optional[str] = None,
+    ) -> None:
+        if format not in {"text", "ndjson"}:
+            raise ValueError("format must be 'text' or 'ndjson'")
+        if overflow_policy not in {"drop-oldest", "sample", "pause-upstream"}:
+            raise ValueError("overflow_policy must be 'drop-oldest', 'sample', or 'pause-upstream'")
+        if max_items <= 0:
+            raise ValueError("max_items must be greater than zero")
+        if max_bytes <= 0:
+            raise ValueError("max_bytes must be greater than zero")
+        if throttle_ms <= 0:
+            raise ValueError("throttle_ms must be greater than zero")
+
+        super().__init__(
+            id=id,
+            url=url,
+            format=format,
+            headers=headers or {},
+            max_items=max_items,
+            max_bytes=max_bytes,
+            overflow_policy=overflow_policy,
+            paused=paused,
+            height=height,
+            throttle_ms=throttle_ms,
+            status=status,
+            stats=stats,
+            last_cursor=last_cursor,
+            error=error,
+        )

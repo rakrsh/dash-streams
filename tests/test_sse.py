@@ -1,0 +1,68 @@
+"""Unit tests for dash-streams Python helpers."""
+
+import pytest
+
+from dash_streams import (
+    LogStream,
+    SseEvent,
+    format_sse,
+    parse_last_event_id,
+)
+from dash_streams.sse import format_heartbeat
+
+
+def test_format_sse_text_multiline() -> None:
+    frame = format_sse(SseEvent(data="line1\nline2", event="log", id="42", retry_ms=1500))
+    assert "id: 42\n" in frame
+    assert "event: log\n" in frame
+    assert "retry: 1500\n" in frame
+    assert "data: line1\ndata: line2\n\n" in frame
+
+
+def test_format_sse_json() -> None:
+    frame = format_sse(SseEvent(data={"kind": "metric", "value": 99}))
+    assert frame == 'data: {"kind":"metric","value":99}\n\n'
+
+
+def test_format_heartbeat() -> None:
+    assert format_heartbeat() == ": keepalive\n\n"
+
+
+def test_parse_last_event_id_prefers_header() -> None:
+    assert parse_last_event_id({"Last-Event-ID": "101"}, {"cursor": "99"}) == "101"
+    assert parse_last_event_id({}, {"cursor": "99"}) == "99"
+    assert parse_last_event_id({}, None) is None
+
+
+def test_log_stream_component_props() -> None:
+    component = LogStream(
+        id="logs",
+        url="/stream/logs",
+        format="ndjson",
+        max_items=100,
+        max_bytes=1024,
+        overflow_policy="sample",
+        throttle_ms=250,
+    )
+
+    payload = component.to_plotly_json()
+    assert payload["type"] == "LogStream"
+    assert payload["namespace"] == "dash_streams"
+    assert payload["props"]["max_items"] == 100
+    assert payload["props"]["last_cursor"] is None
+
+
+@pytest.mark.parametrize(
+    ("keyword", "value"),
+    [
+        ("format", "csv"),
+        ("overflow_policy", "truncate"),
+        ("max_items", 0),
+        ("max_bytes", 0),
+        ("throttle_ms", 0),
+    ],
+)
+def test_log_stream_rejects_invalid_configuration(keyword: str, value: object) -> None:
+    kwargs = {"id": "logs", "url": "/stream/logs", keyword: value}
+    with pytest.raises(ValueError):
+        LogStream(**kwargs)

@@ -1,2 +1,28 @@
 # dash-streams
-Streaming component for dash applications
+
+Browser-side streaming components for Plotly Dash.
+
+The MVP provides a bounded `LogStream` component backed by Fetch SSE:
+
+```python
+from dash_streams import LogStream
+
+LogStream(
+    id="logs",
+    url="/stream/logs",
+    format="ndjson",
+    max_items=5000,
+    max_bytes=10 * 1024 * 1024,
+    overflow_policy="drop-oldest",
+    throttle_ms=500,
+)
+```
+
+Dash callbacks receive only `status`, `stats`, `last_cursor`, and `error`. Stream ingestion,
+framing, ring buffering, and rendering remain in the browser.
+
+Run the demo:
+
+```powershell
+uv run --extra dev python examples/app_sse_demo.py
+```

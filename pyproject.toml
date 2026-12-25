@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dash-streams"
+version = "0.1.0"
+description = "General-purpose, telemetry-aware streaming component for Plotly Dash"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Ravi Sharma", email = "ravikr731@gmail.com" }]
+keywords = ["dash", "plotly", "streaming", "logs", "sse", "websocket", "telemetry", "opentelemetry"]
+classifiers = [
+    "Framework :: Dash",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = ["dash>=2.14.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6.0", "pre-commit>=3.7.0"]
+server = ["starlette>=0.37.0"]
+
+[project.urls]
+Homepage = "https://github.com/rakrsh/dash-streams"
+Repository = "https://github.com/rakrsh/dash-streams"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Python 3.9 support requires typing.Optional and typing.Mapping syntax.
+ignore = ["UP006", "UP035", "UP045"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["dash_streams"]
