@@ -11,7 +11,7 @@ on:
     branches: [main]
     paths:
       - "README.md"
-      - "docs/**"
+      - "docs/**/*.rst"
       - "examples/**"
       - "dash_streams/**"
       - "src/**"

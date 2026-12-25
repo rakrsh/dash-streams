@@ -13,27 +13,21 @@ author = "Ravi Sharma"
 release = "0.1.0"
 
 extensions = [
-    "myst_parser",
     "sphinx_copybutton",
     "sphinx_multiversion",
 ]
 
 source_suffix = {
     ".rst": "restructuredtext",
-    ".md": "markdown",
 }
 
 exclude_patterns = ["_build"]
+master_doc = "index"
+root_doc = "index"
 
 html_theme = "furo"
 html_title = "dash-streams"
 html_show_sourcelink = True
-
-myst_enable_extensions = [
-    "colon_fence",
-    "deflist",
-    "substitution",
-]
 
 html_theme_options = {
     "source_repository": "https://github.com/rakrsh/dash-streams/",
@@ -41,7 +35,7 @@ html_theme_options = {
     "source_directory": "docs/",
 }
 
-smv_branch_whitelist = r"^(main|docs/.*)$"
+smv_branch_whitelist = r"^main$"
 smv_tag_whitelist = r"^v\d+\.\d+\.\d+$"
-smv_remote_whitelist = r"^origin$"
+smv_remote_whitelist = r"^$"
 smv_released_pattern = r"^refs/tags/v.*$"
