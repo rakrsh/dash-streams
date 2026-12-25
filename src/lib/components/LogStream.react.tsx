@@ -1,0 +1,171 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { RingBuffer } from '../buffer/ringBuffer';
+import { NdjsonCodec } from '../codecs/ndjson';
+import { FetchSseTransport } from '../transports/fetchSse';
+import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus } from '../types';
+
+export interface LogStreamProps {
+  id: string;
+  url: string;
+  format?: 'text' | 'ndjson';
+  headers?: Record<string, string>;
+  max_items?: number;
+  max_bytes?: number;
+  overflow_policy?: OverflowPolicy;
+  paused?: boolean;
+  height?: string;
+  throttle_ms?: number;
+  setProps?: (props: Partial<LogStreamProps> & { status?: StreamStatus; stats?: StreamStats; last_cursor?: string | null }) => void;
+}
+
+export const LogStream: React.FC<LogStreamProps> = ({
+  id,
+  url,
+  format = 'text',
+  headers,
+  max_items = 5000,
+  max_bytes = 10 * 1024 * 1024,
+  overflow_policy = 'drop-oldest',
+  paused = false,
+  height = '400px',
+  throttle_ms = 500,
+  setProps,
+}) => {
+  const [lines, setLines] = useState<StreamEnvelope<unknown>[]>([]);
+  const [status, setStatus] = useState<StreamStatus>('idle');
+  const [filter, setFilter] = useState('');
+  const [follow, setFollow] = useState(true);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+
+  useEffect(() => {
+    const buffer = new RingBuffer<unknown>({
+      maxItems: max_items,
+      maxBytes: max_bytes,
+      overflowPolicy: overflow_policy,
+    });
+    const ndjson = new NdjsonCodec();
+    const transport = new FetchSseTransport();
+    let received = 0;
+    let totalBytes = 0;
+    let lastCursor: string | null = null;
+    let latestStatus: StreamStatus = 'idle';
+    let dirty = false;
+
+    const rafId = { current: 0 };
+    const flushUi = () => {
+      if (dirty) {
+        setLines(buffer.snapshot());
+        dirty = false;
+      }
+      rafId.current = requestAnimationFrame(flushUi);
+    };
+    rafId.current = requestAnimationFrame(flushUi);
+
+    const statsTimer = window.setInterval(() => {
+      setProps?.({
+        status: latestStatus,
+        last_cursor: lastCursor,
+        stats: {
+          received,
+          dropped: buffer.dropped,
+          parseErrors: ndjson.parseErrors,
+          bytes: totalBytes,
+          buffered: buffer.length,
+        },
+      });
+    }, throttle_ms);
+
+    transport.connect(
+      { url, headers },
+      {
+        onStatus: (nextStatus) => {
+          latestStatus = nextStatus;
+          setStatus(nextStatus);
+        },
+        onChunk: (chunk, cursor) => {
+          if (pausedRef.current) return;
+          if (cursor) lastCursor = cursor;
+
+          if (format === 'ndjson') {
+            for (const env of ndjson.decode(chunk, cursor)) {
+              received += 1;
+              totalBytes += env.byteSize;
+              buffer.push(env);
+              dirty = true;
+            }
+          } else {
+            const env: StreamEnvelope<string> = {
+              ts: Date.now(),
+              kind: 'log',
+              payload: chunk,
+              cursor,
+              byteSize: new TextEncoder().encode(chunk).byteLength,
+            };
+            received += 1;
+            totalBytes += env.byteSize;
+            buffer.push(env);
+            dirty = true;
+          }
+        },
+      }
+    );
+
+    return () => {
+      cancelAnimationFrame(rafId.current);
+      window.clearInterval(statsTimer);
+      transport.close();
+    };
+  }, [url, format, headers, max_items, max_bytes, overflow_policy, throttle_ms, setProps]);
+
+  const visibleLines = useMemo(() => {
+    if (!filter) return lines;
+    const lower = filter.toLowerCase();
+    return lines.filter((item) => JSON.stringify(item.payload).toLowerCase().includes(lower));
+  }, [lines, filter]);
+
+  useEffect(() => {
+    if (follow && containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    }
+  }, [visibleLines, follow]);
+
+  return (
+    <div id={id} style={{ border: '1px solid #334155', borderRadius: 6, background: '#0f172a', color: '#e2e8f0', fontFamily: 'monospace' }}>
+      <div style={{ display: 'flex', gap: 8, padding: '6px 10px', borderBottom: '1px solid #334155', alignItems: 'center' }}>
+        <span style={{ fontSize: 12, color: status === 'streaming' ? '#4ade80' : '#fbbf24' }}>● {status}</span>
+        <input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Filter logs..."
+          style={{ flex: 1, background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: '2px 6px', fontSize: 12 }}
+        />
+        <button
+          type="button"
+          onClick={() => setFollow((f) => !f)}
+          style={{ fontSize: 12, background: follow ? '#0ea5e9' : '#334155', color: '#fff', border: 'none', borderRadius: 4, padding: '3px 8px', cursor: 'pointer' }}
+        >
+          {follow ? 'Following' : 'Paused scroll'}
+        </button>
+      </div>
+      <div
+        ref={containerRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+          if (!atBottom && follow) setFollow(false);
+        }}
+        style={{ height, overflowY: 'auto', padding: 8, fontSize: 12, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
+      >
+        {visibleLines.map((env, idx) => (
+          <div key={env.cursor ?? idx}>
+            {typeof env.payload === 'string' ? env.payload : JSON.stringify(env.payload)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default LogStream;
