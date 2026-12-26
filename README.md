@@ -1,56 +1,152 @@
 # dash-streams
 
-Browser-side streaming components for Plotly Dash.
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
+[![Sphinx docs](https://img.shields.io/badge/docs-Sphinx%20%7C%20Furo-brightgreen.svg)](https://rakrsh.github.io/dash-streams/latest/)
 
-The MVP provides a bounded `LogStream` component backed by Fetch SSE:
+**Browser-side streaming components for Plotly Dash.**
+
+`dash-streams` keeps high-frequency ingestion, framing, ring buffering, filtering, and rendering
+inside the browser runtime. Dash callbacks receive only throttled status, statistics, and cursor
+updates instead of raw stream messages.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/architecture.svg"
+       alt="dash-streams architecture" width="900">
+</p>
+
+## Why dash-streams
+
+<p align="center">
+  <video controls preload="metadata"
+         poster="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.png"
+         width="900">
+    <source src="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.webm"
+            type="video/webm">
+  </video>
+</p>
+
+- Bounded browser memory through item and byte ring-buffer limits.
+- SSE, WebSocket, Fetch, and offset-polling transport adapters.
+- Text, ANSI, NDJSON, CSV, raw, base64, Arrow IPC, and MessagePack codecs.
+- Virtualized log rendering and live table/sparkline views.
+- Throttled Dash bridge with status, stats, cursor, and error telemetry.
+- Framework-neutral styling for dbc, DMC, and enterprise host themes.
+- Integration support for Dash EChartsX, Dash OpenLayers, and Dash Downloader.
+
+## Installation
+
+```bash
+python -m pip install dash-streams
+```
+
+Development environment:
+
+```bash
+uv sync --extra dev --extra integration --extra ecosystem
+npm ci
+npm run build
+npm test
+```
+
+## Quick start
 
 ```python
+from dash import Dash
 from dash_streams import LogStream
 
-LogStream(
-    id="logs",
-    url="/stream/logs",
+app = Dash(__name__)
+
+app.layout = LogStream(
+    id="weather-log",
+    url="/stream/weather",
     format="ndjson",
     max_items=5000,
     max_bytes=10 * 1024 * 1024,
     overflow_policy="drop-oldest",
     throttle_ms=500,
 )
+
+if __name__ == "__main__":
+    app.run(debug=True)
 ```
 
-Dash callbacks receive only `status`, `stats`, `last_cursor`, and `error`. Stream ingestion,
-framing, ring buffering, and rendering remain in the browser.
+Serve NDJSON over SSE:
 
-Run the demo:
+```python
+from flask import Response
+from dash_streams import SseEvent, format_sse
 
-```powershell
-uv run --extra dev python examples/app_sse_demo.py
+@app.server.route("/stream/weather")
+def stream_weather():
+    def generate():
+        yield format_sse(
+            SseEvent(
+                id="1",
+                event="metric",
+                data={"station": "pune", "temp_c": 31.1},
+            )
+        )
+
+    return Response(generate(), mimetype="text/event-stream")
 ```
 
-## Integration scenarios
+## Component overview
 
-Run the telemetry, file streaming, and download demo:
+| Component | Purpose |
+| --- | --- |
+| `LogStream` | Virtualized SSE/stream log viewer |
+| `StreamTable` | Live NDJSON/CSV row table |
+| `StreamSparkline` | Bounded rolling metric canvas |
+| `FileDownload` | Browser download descriptor lifecycle |
+| `StreamStats` | Received, dropped, parse, byte, and buffer counters |
 
-```powershell
-uv run --extra integration python examples/app_integration_demo.py
+## Ecosystem examples
+
+- [Weather observatory](examples/app.py)
+- [SSE fault bench](examples/app_streams_demo.py)
+- [Downloader bench](examples/app_downloader_demo.py)
+- [EChartsX bench](examples/app_echartsx_demo.py)
+- [OpenLayers bench](examples/app_openlayers_demo.py)
+- [Design-system demo](examples/app_design_systems_demo.py)
+- [Full integration demo](examples/app_integration_demo.py)
+
+Run the weather suite:
+
+```bash
+$env:WEATHER_PORT = "8055"
+uv run --extra ecosystem python examples/app.py
 ```
 
-The demo covers OpenTelemetry SDK metrics/traces, range-aware file streaming, generated
-downloads, native downloads, and `dash-downloader` descriptors. Tests cover malformed frames,
-unknown and known sizes, 404/410 responses, invalid ranges, cancellation, split payloads,
-OTLP resource/scopes, and retry behavior.
+## Theme integration
 
-## Design-system compatibility
+All visual components accept `className`, `style`, `theme`, and `color_scheme`.
+The package uses CSS variables such as `--dash-streams-background`,
+`--dash-streams-foreground`, `--dash-streams-border`, and `--dash-streams-accent`.
 
-Dash-streams components accept `className`, `style`, `theme`, and `color_scheme`. They do not
-require dbc, DMC, or DDK and inherit Bootstrap/Mantine/DDK CSS variables when those names exist.
+Bootstrap, Mantine, and enterprise host themes can supply matching variables:
 
-Run the optional design-system demo:
-
-```powershell
-uv run --extra design-systems python examples/app_design_systems_demo.py
+```css
+:root {
+  --bs-primary: #2563eb;
+  --mantine-primary-color-filled: #5965f2;
+  --ddk-accent: #7c83ff;
+}
 ```
 
-DDK is enterprise-licensed and cannot be imported or tested without a valid host environment.
-The DDK example uses only standard Dash containers and `--ddk-*` CSS variables, so a licensed
-host application can supply the actual DDK shell and classes.
+## Documentation
+
+Full documentation is published at
+<https://rakrsh.github.io/dash-streams/latest/>.
+
+Development documentation is at
+<https://rakrsh.github.io/dash-streams/dev/>.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development environment, test matrix,
+documentation workflow, Conventional Commits, and pull request checklist.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

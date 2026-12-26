@@ -73,3 +73,15 @@ testpaths = ["tests"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["dash_streams"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/README.md",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/docs",
+    "/examples",
+    "/src",
+    "/dash_streams",
+    "/tests",
+]

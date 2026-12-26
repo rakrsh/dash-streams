@@ -47,6 +47,12 @@ Reference
 .. toctree::
    :maxdepth: 2
 
-   API_SPEC
-   ARCHITECTURE
-   IMPLEMENTATION_PLAN
+   api
+   architecture
+   implementation_plan
+   installation
+   quickstart
+   examples
+   transports
+   telemetry
+   downloads
