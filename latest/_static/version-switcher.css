@@ -1,0 +1,27 @@
+.version-switcher {
+  position: relative;
+  margin: 0 0 12px;
+  padding: 0 12px;
+}
+
+.version-switcher label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-foreground-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.version-switcher select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid var(--color-sidebar-search-border);
+  border-radius: 8px;
+  background: var(--color-sidebar-background);
+  color: var(--color-foreground-primary);
+  font: inherit;
+  cursor: pointer;
+}
