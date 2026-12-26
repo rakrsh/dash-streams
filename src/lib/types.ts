@@ -46,6 +46,7 @@ export interface TransportConfig {
   initialBackoffMs?: number;
   maxBackoffMs?: number;
   heartbeatTimeoutMs?: number;
+  closeOnDone?: boolean;
 }
 
 export interface TransportAdapter {

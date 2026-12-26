@@ -75,7 +75,7 @@ export const StreamSparkline: React.FC<StreamSparklineProps> = ({
       abort.abort();
       window.clearInterval(timer);
     };
-  }, [url, max_points, throttle_ms, setProps]);
+  }, [url, max_points, throttle_ms]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -83,8 +83,25 @@ export const StreamSparkline: React.FC<StreamSparklineProps> = ({
     const context = canvas.getContext('2d');
     if (!context) return;
     context.clearRect(0, 0, width, height);
+    context.fillStyle =
+      typeof theme?.background === 'string' ? theme.background : '#ffffff';
+    context.fillRect(0, 0, width, height);
+    context.strokeStyle = '#e2e8f0';
+    context.lineWidth = 1;
+    for (let index = 1; index < 4; index += 1) {
+      const y = height * index / 4;
+      context.beginPath();
+      context.moveTo(0, y);
+      context.lineTo(width, y);
+      context.stroke();
+    }
     const points = pointsRef.current;
-    if (points.length < 2) return;
+    if (points.length < 2) {
+      context.fillStyle = '#94a3b8';
+      context.font = '12px sans-serif';
+      context.fillText('Waiting for metric data...', 12, height / 2);
+      return;
+    }
     const minimum = Math.min(...points);
     const maximum = Math.max(...points);
     const range = maximum - minimum || 1;
@@ -95,10 +112,11 @@ export const StreamSparkline: React.FC<StreamSparklineProps> = ({
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     });
-    context.strokeStyle = '#38bdf8';
+    context.strokeStyle =
+      typeof theme?.accent === 'string' ? theme.accent : '#38bdf8';
     context.lineWidth = 2;
     context.stroke();
-  }, [received, width, height]);
+  }, [received, width, height, theme]);
 
   return (
     <canvas

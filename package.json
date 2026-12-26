@@ -4,7 +4,7 @@
   "description": "General-purpose, telemetry-aware streaming component for Plotly Dash",
   "main": "src/lib/index.ts",
   "scripts": {
-    "build": "npm run typecheck && esbuild src/lib/index.ts --bundle --format=iife --global-name=dash_streams --outfile=dash_streams/dash_streams.min.js --loader:.tsx=tsx",
+    "build": "npm run typecheck && esbuild src/lib/index.ts --bundle --format=iife --global-name=dash_streams --outfile=dash_streams/dash_streams.min.js --loader:.tsx=tsx --alias:react=./src/lib/reactHost.ts --alias:react/jsx-runtime=./src/lib/jsxRuntimeHost.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",

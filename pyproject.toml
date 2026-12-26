@@ -48,6 +48,12 @@ design-systems = [
     "dash-bootstrap-components>=1.6",
     "dash-mantine-components>=0.14",
 ]
+ecosystem = [
+    "dash-downloader==0.1.0",
+    "dash-echartsx>=0.2.2; python_full_version >= '3.11.5'",
+    "dash-openlayers>=0.2.0; python_full_version >= '3.11.5'",
+    "numpy>=1.26",
+]
 
 [project.urls]
 Homepage = "https://github.com/rakrsh/dash-streams"

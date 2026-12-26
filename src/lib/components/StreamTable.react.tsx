@@ -14,6 +14,7 @@ export interface StreamTableProps extends StreamThemeProps {
   overflow_policy?: OverflowPolicy;
   height?: string;
   throttle_ms?: number;
+  close_on_done?: boolean;
   setProps?: (props: Record<string, unknown>) => void;
 }
 
@@ -109,7 +110,7 @@ export const StreamTable: React.FC<StreamTableProps> = ({
       cancelAnimationFrame(raf);
       window.clearInterval(timer);
     };
-  }, [url, format, max_items, max_bytes, overflow_policy, throttle_ms, setProps]);
+  }, [url, format, max_items, max_bytes, overflow_policy, throttle_ms]);
 
   const columns = useMemo(() => {
     const keys = new Set<string>();
@@ -128,13 +129,45 @@ export const StreamTable: React.FC<StreamTableProps> = ({
       data-color-scheme={color_scheme}
       style={mergeThemeStyle({ style: { height, overflow: 'auto', ...style }, theme, color_scheme })}
     >
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'monospace', fontSize: 12 }}>
-        <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
+      {rows.length === 0 && (
+        <div style={{ padding: 16, color: '#64748b', fontSize: 13 }}>
+          Waiting for trace data...
+        </div>
+      )}
+      <table
+        style={{
+          width: '100%',
+          borderCollapse: 'collapse',
+          fontFamily: 'monospace',
+          fontSize: 12,
+          color: 'var(--dash-streams-foreground)',
+        }}
+      >
+        <thead>
+          <tr key="trace-table-header">
+            {columns.map((column) => (
+              <th
+                key={column}
+                style={{
+                  textAlign: 'left',
+                  padding: 6,
+                  borderBottom: '1px solid var(--dash-streams-border)',
+                  background: 'color-mix(in srgb, var(--dash-streams-background) 94%, white)',
+                }}
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.cursor ?? index}>
+            <tr key={row.cursor ? `${row.cursor}-${index}` : `row-${index}`}>
               {columns.map((column) => (
-                <td key={column} style={{ padding: 4, borderTop: '1px solid #334155' }}>
+                <td
+                  key={column}
+                  style={{ padding: 6, borderTop: '1px solid var(--dash-streams-border)' }}
+                >
                   {String((row.payload as Record<string, unknown>)?.[column] ?? '')}
                 </td>
               ))}
