@@ -5,6 +5,10 @@ All notable changes to dash-streams are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/) and
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Work toward the 0.2 release.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dash-streams"
-version = "0.1.0"
+version = "0.2.dev0"
 description = "General-purpose, telemetry-aware streaming component for Plotly Dash"
 readme = "README.md"
 license = { text = "Apache-2.0" }

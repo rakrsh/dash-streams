@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 project = "dash-streams"
 copyright = "2026, Ravi Sharma"
 author = "Ravi Sharma"
-release = "0.1.0"
+release = "0.2.dev0"
 
 extensions = [
     "sphinx_copybutton",
