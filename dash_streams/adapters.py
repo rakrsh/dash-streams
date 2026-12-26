@@ -78,3 +78,37 @@ class FileTailSource:
                 CursorRecord(cursor=str(offset + index), payload=line.decode("utf-8", "replace"))
             )
         return records, next_offset
+
+
+class KafkaSource:
+    """Cursor-based Kafka poll adapter using an injected Kafka consumer."""
+
+    def __init__(self, consumer: object) -> None:
+        self.consumer = consumer
+
+    def read(self, timeout_ms: int = 1000, count: int = 500) -> Iterable[CursorRecord]:
+        records = self.consumer.poll(  # type: ignore[attr-defined]
+            timeout_ms=timeout_ms,
+            max_records=count,
+        )
+        for partitions in records.values():
+            for record in partitions:
+                cursor = f"{record.topic}:{record.partition}:{record.offset}"
+                yield CursorRecord(cursor=cursor, payload=record.value)
+
+
+class NatsSource:
+    """NATS JetStream cursor adapter using an injected context."""
+
+    def __init__(self, subscription: object) -> None:
+        self.subscription = subscription
+
+    async def next_messages(self, count: int = 500) -> Iterable[CursorRecord]:
+        messages = await self.subscription.fetch(  # type: ignore[attr-defined]
+            batch=count,
+            timeout=1,
+        )
+        for message in messages:
+            metadata = getattr(message, "metadata", None)
+            cursor = getattr(metadata, "stream_sequence", "") if metadata else ""
+            yield CursorRecord(cursor=str(cursor), payload=message.data)

@@ -1,12 +1,15 @@
 """Unit tests for dash-streams Python helpers."""
 
+import asyncio
 from pathlib import Path
 
 import pytest
 
 from dash_streams import (
     FileTailSource,
+    KafkaSource,
     LogStream,
+    NatsSource,
     SseEvent,
     StreamSparkline,
     StreamTable,
@@ -113,3 +116,43 @@ def test_file_tail_source_tracks_byte_offsets(tmp_path: Path) -> None:
     assert [record.payload for record in records] == ["first", "second"]
     assert offset == len(b"first\nsecond\n")
     assert source.read_from(offset) == ([], offset)
+
+
+def test_kafka_source_cursor() -> None:
+    class PartitionRecord:
+        topic = "events"
+        partition = 2
+        offset = 41
+        value = b'{"value":1}'
+
+    class Consumer:
+        def poll(self, timeout_ms: int, max_records: int) -> dict:
+            assert timeout_ms == 100
+            assert max_records == 10
+            return {"partition": [PartitionRecord()]}
+
+    records = list(KafkaSource(Consumer()).read(timeout_ms=100, count=10))
+    assert records[0].cursor == "events:2:41"
+    assert records[0].payload == b'{"value":1}'
+
+
+def test_nats_source_cursor() -> None:
+    class Metadata:
+        stream_sequence = 73
+
+    class Message:
+        metadata = Metadata()
+        data = b'{"value":2}'
+
+    class Subscription:
+        async def fetch(self, batch: int, timeout: int) -> list[Message]:
+            assert batch == 5
+            return [Message()]
+
+    async def collect() -> list:
+        records = NatsSource(Subscription()).next_messages(count=5)
+        return [record async for record in records]
+
+    records = asyncio.run(collect())
+    assert records[0].cursor == "73"
+    assert records[0].payload == b'{"value":2}'
