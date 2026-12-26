@@ -7,9 +7,9 @@ Weather observatory demo
 .. raw:: html
 
    <video controls preload="metadata"
-          poster="_static/weather-demo.png"
+          poster="../_static/weather-demo.png"
           style="width:100%;max-width:900px;border-radius:12px;border:1px solid #dbe4ef;">
-     <source src="_static/weather-demo.webm" type="video/webm">
+     <source src="../_static/weather-demo.webm" type="video/webm">
      Your browser does not support WebM video.
    </video>
 
