@@ -30,7 +30,7 @@ export function getVisibleWindow(
 export interface LogStreamProps {
   id: string;
   url: string;
-  format?: 'text' | 'ansi' | 'ndjson';
+  format?: 'text' | 'ansi' | 'ndjson' | 'raw';
   headers?: Record<string, string>;
   max_items?: number;
   max_bytes?: number;

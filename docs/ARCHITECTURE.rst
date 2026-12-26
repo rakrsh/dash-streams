@@ -45,3 +45,16 @@ Binary and Control Extensions
 Apache Arrow IPC and MessagePack codecs use the shared length-prefix and ring-buffer contracts.
 The WebSocket adapter exposes ``sendControl()`` for dynamic filter updates. The Python package also
 provides cursor-oriented Redis, Kafka, NATS, and file-tail source adapters.
+
+Telemetry, File, and Download Scenarios
+---------------------------------------
+
+The integration demo emits SDK-produced OpenTelemetry metrics and traces alongside:
+
+* split and malformed NDJSON frames,
+* OTLP gauge, sum, histogram, resource, scope, metric, and span structures,
+* byte-range file streaming with 206 and 416 responses,
+* unknown-size generated downloads,
+* known-size native downloads,
+* download retries, cancellation, HTTP 404/410, and invalid descriptors,
+* ``dash-downloader`` descriptors that keep file bytes outside Dash callback JSON.

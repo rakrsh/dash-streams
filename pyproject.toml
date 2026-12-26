@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "General-purpose, telemetry-aware streaming component for Plotly Dash"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Ravi Sharma", email = "ravikr731@gmail.com" }]
 keywords = ["dash", "plotly", "streaming", "logs", "sse", "websocket", "telemetry", "opentelemetry"]
 classifiers = [
@@ -32,6 +32,11 @@ docs = [
     "sphinx>=7.4,<8",
     "sphinx-copybutton>=0.5.2",
     "sphinx-multiversion>=0.2.4",
+]
+integration = [
+    "dash-downloader==0.1.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.27",
+    "opentelemetry-sdk>=1.27",
 ]
 
 [project.urls]
