@@ -38,17 +38,24 @@
             ];
 
         const seen = new Set();
+        const addOption = (name, title) => {
+          if (!name || seen.has(name)) return;
+          seen.add(name);
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = title || name;
+          if (window.location.pathname.includes(`/${name}/`)) option.selected = true;
+          select.append(option);
+        };
+
         for (const entry of entries) {
-          const names = [entry.version, ...(entry.aliases || [])];
-          for (const name of names) {
-            if (!name || seen.has(name)) continue;
-            seen.add(name);
-            const option = document.createElement("option");
-            option.value = name;
-            option.textContent = entry.title || name;
-            if (window.location.pathname.includes(`/${name}/`)) option.selected = true;
-            select.append(option);
+          const aliases = entry.aliases || [];
+          if (entry.version === "dev") {
+            addOption("dev", "dev");
+            continue;
           }
+          if (aliases.includes("latest")) addOption("latest", "latest");
+          addOption(entry.version, entry.title || entry.version);
         }
       })
       .catch(() => {
