@@ -35,6 +35,9 @@ html_theme_options = {
     "source_directory": "docs/",
 }
 
+html_css_files = ["_static/version-switcher.css"]
+html_js_files = ["_static/version-switcher.js"]
+
 smv_branch_whitelist = r"^main$"
 smv_tag_whitelist = r"^v\d+\.\d+\.\d+$"
 smv_remote_whitelist = r"^$"

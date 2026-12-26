@@ -18,12 +18,10 @@ updates instead of raw stream messages.
 ## Why dash-streams
 
 <p align="center">
-  <video controls preload="metadata"
-         poster="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.png"
-         width="900">
-    <source src="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.webm"
-            type="video/webm">
-  </video>
+  <a href="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.webm">
+    <img src="https://raw.githubusercontent.com/rakrsh/dash-streams/main/docs/_static/weather-demo.png"
+         alt="Weather observatory live stream demo" width="900">
+  </a>
 </p>
 
 - Bounded browser memory through item and byte ring-buffer limits.
@@ -150,3 +148,7 @@ documentation workflow, Conventional Commits, and pull request checklist.
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+MIT is also permissive, but Apache-2.0 adds an explicit patent grant and patent
+termination terms. Apache-2.0 is the project’s established license and avoids
+dependency/license ambiguity for Dash ecosystem integrations.
