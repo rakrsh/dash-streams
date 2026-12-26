@@ -62,6 +62,11 @@ heartbeat timeout, close cleanup, and resume cursors.
 Current Status
 --------------
 
-Phase 0 and the MVP core of Phase 1A are implemented. Fixed-row bounded virtualization,
-pause/resume controls, and ANSI sanitization are now part of Phase 1B. Telemetry structured
-views and the Phase 3 ecosystem adapters remain planned work.
+Phase 0 and the MVP core are implemented. Fixed-row bounded virtualization, pause/resume
+controls, and ANSI sanitization are part of the log viewer.
+
+Phase 2 is implemented with CSV/NDJSON structured tables, bounded sparkline views, OTel metric
+and trace envelope adapters, and binary framing primitives.
+
+Phase 3 is implemented at the transport and server-adapter layer with WebSocket, offset polling,
+length-prefixed/binary framing, Redis Stream source, and file-tail cursor support.

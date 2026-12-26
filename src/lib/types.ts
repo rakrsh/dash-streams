@@ -10,7 +10,7 @@ export type StreamStatus =
   | 'closed';
 
 export type TransportType = 'sse' | 'websocket' | 'fetch' | 'polling';
-export type CodecType = 'text' | 'ansi' | 'ndjson' | 'raw';
+export type CodecType = 'text' | 'ansi' | 'ndjson' | 'csv' | 'raw' | 'base64' | 'arrow' | 'messagepack';
 export type OverflowPolicy = 'drop-oldest' | 'sample' | 'pause-upstream';
 
 export interface StreamEnvelope<T = unknown> {
