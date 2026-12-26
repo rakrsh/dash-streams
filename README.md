@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
-[![Sphinx docs](https://img.shields.io/badge/docs-Sphinx%20%7C%20Furo-brightgreen.svg)](https://rakrsh.github.io/dash-streams/latest/)
+[![Sphinx docs](https://img.shields.io/badge/docs-Sphinx%20%7C%20Furo-brightgreen.svg)](https://rakrsh.github.io/dash-streams/)
 
 **Browser-side streaming components for Plotly Dash.**
 
