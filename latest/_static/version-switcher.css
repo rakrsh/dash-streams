@@ -8,7 +8,9 @@
 }
 
 .version-switcher label {
-  display: block;
+  position: static !important;
+  display: block !important;
+  float: none !important;
   width: 100%;
   margin: 0 0 6px;
   color: var(--color-foreground-secondary);
@@ -19,6 +21,7 @@
 }
 
 .version-switcher select {
+  position: static !important;
   display: block;
   box-sizing: border-box;
   width: 100%;
