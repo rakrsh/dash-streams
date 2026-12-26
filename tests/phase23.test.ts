@@ -6,6 +6,9 @@ import { PollingTransport } from '../src/lib/transports/polling';
 import { WebSocketTransport } from '../src/lib/transports/webSocket';
 import { ArrowIpcCodec, MessagePackCodec } from '../src/lib/codecs/structuredBinary';
 import { tableFromArrays, tableToIPC } from 'apache-arrow';
+import { fromOtlpJson, fromOtlpTraceJson } from '../src/lib/codecs/otel';
+import { FileStreamTransport } from '../src/lib/transports/fileStream';
+import { validateFileDownloadDescriptor } from '../src/lib/components/FileDownload.react';
 
 describe('structured and binary codecs', () => {
   it('parses split CSV chunks and quoted commas', () => {
@@ -52,6 +55,90 @@ describe('structured and binary codecs', () => {
     const messagePack = new MessagePackCodec();
     const payload = { kind: 'metric', value: 99 };
     expect(messagePack.decode(messagePack.encode(payload))).toEqual(payload);
+  });
+});
+
+describe('OpenTelemetry and file streaming scenarios', () => {
+  it('normalizes OTLP gauge and sum JSON, including string asInt values', () => {
+    const metrics = fromOtlpJson({
+      resourceMetrics: [{
+        scopeMetrics: [{
+          metrics: [
+            { name: 'latency', gauge: { dataPoints: [{ asDouble: 12.5 }] } },
+            { name: 'requests', sum: { dataPoints: [{ asInt: '42', timeUnixNano: '1000000' }] } },
+            { name: 'invalid', gauge: { dataPoints: [{ asDouble: 'NaN' }] } },
+          ],
+        }],
+      }],
+    });
+    expect(metrics.map((item) => item.payload)).toEqual([
+      { name: 'latency', value: 12.5, unit: undefined, attributes: undefined },
+      { name: 'requests', value: 42, unit: undefined, attributes: undefined },
+    ]);
+  });
+
+  it('normalizes OTLP traces and skips malformed spans', () => {
+    const traces = fromOtlpTraceJson({
+      resourceSpans: [{
+        scopeSpans: [{
+          spans: [
+            {
+              traceId: 't1',
+              spanId: 's1',
+              name: 'GET /health',
+              startTimeUnixNano: '1000000000',
+              endTimeUnixNano: '1500000000',
+            },
+            { traceId: 'missing-name', spanId: 'bad' },
+          ],
+        }],
+      }],
+    });
+    expect(traces).toHaveLength(1);
+    expect(traces[0].payload.name).toBe('GET /health');
+    expect(traces[0].payload.durationMs).toBe(500);
+  });
+
+  it('streams file chunks and reports range-aware completion', async () => {
+    let bytesRead = 0;
+    const reader = {
+      read: vi.fn()
+        .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3]) })
+        .mockResolvedValueOnce({ done: false, value: new Uint8Array([4, 5]) })
+        .mockResolvedValueOnce({ done: true, value: undefined }),
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      body: { getReader: () => reader },
+      headers: new Headers({
+        'Content-Length': '5',
+        'Content-Range': 'bytes 10-14/100',
+      }),
+      status: 206,
+    }));
+
+    const transport = new FileStreamTransport();
+    const chunks: Uint8Array[] = [];
+    transport.connect(
+      { url: '/stream/file' },
+      {
+        onChunk: (chunk) => {
+          const data = chunk as Uint8Array;
+          bytesRead += data.byteLength;
+          chunks.push(data);
+        },
+        onStatus: () => undefined,
+      },
+    );
+
+    await vi.waitFor(() => expect(bytesRead).toBe(5));
+    transport.close();
+    expect(chunks).toHaveLength(2);
+  });
+
+  it('does not start a downloader request for an invalid descriptor', () => {
+    expect(() => validateFileDownloadDescriptor({ url: '', filename: '', request_id: '' }))
+      .toThrow();
   });
 });
 

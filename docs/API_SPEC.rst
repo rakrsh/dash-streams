@@ -76,3 +76,18 @@ Component API Spec
 * ``follow``: Auto-scroll to the latest item
 * ``filter``: Client-side substring or regex filter
 * ``levelFilter``: Severity values such as ``INFO``, ``WARN``, and ``ERROR``
+
+File and Downloader Integration
+-------------------------------
+
+``FileStreamTransport`` reads HTTP byte streams and reports only received-byte cursor state.
+``FileDownload`` validates ``dash-downloader`` descriptors and can stream or hand off downloads
+without embedding file bytes in Dash callback props.
+
+Descriptor fields:
+
+* ``url``: Signed or authorized download URL
+* ``filename``: Browser save name
+* ``request_id``: Unique operation identifier
+* ``size_bytes``: Optional known content length
+* ``mode``: Optional ``auto``, ``stream``, or ``native`` override

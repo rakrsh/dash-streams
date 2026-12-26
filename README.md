@@ -26,3 +26,16 @@ Run the demo:
 ```powershell
 uv run --extra dev python examples/app_sse_demo.py
 ```
+
+## Integration scenarios
+
+Run the telemetry, file streaming, and download demo:
+
+```powershell
+uv run --extra integration python examples/app_integration_demo.py
+```
+
+The demo covers OpenTelemetry SDK metrics/traces, range-aware file streaming, generated
+downloads, native downloads, and `dash-downloader` descriptors. Tests cover malformed frames,
+unknown and known sizes, 404/410 responses, invalid ranges, cancellation, split payloads,
+OTLP resource/scopes, and retry behavior.

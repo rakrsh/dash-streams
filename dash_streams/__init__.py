@@ -7,6 +7,8 @@ from .adapters import (
     NatsSource,
     RedisStreamSource,
 )
+from .download import validate_download_descriptor
+from .FileDownload import FileDownload
 from .LogStream import LogStream
 from .sse import SseEvent, format_heartbeat, format_sse, parse_last_event_id
 from .StreamSparkline import StreamSparkline
@@ -27,6 +29,8 @@ __all__ = [
     "NatsSource",
     "StreamTable",
     "StreamSparkline",
+    "FileDownload",
+    "validate_download_descriptor",
 ]
 
 _js_dist = [

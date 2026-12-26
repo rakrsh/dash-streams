@@ -49,8 +49,8 @@ class LogStream(Component):
         last_cursor: Optional[str] = None,
         error: Optional[str] = None,
     ) -> None:
-        if format not in {"text", "ansi", "ndjson"}:
-            raise ValueError("format must be 'text', 'ansi', or 'ndjson'")
+        if format not in {"text", "ansi", "ndjson", "raw"}:
+            raise ValueError("format must be 'text', 'ansi', 'ndjson', or 'raw'")
         if overflow_policy not in {"drop-oldest", "sample", "pause-upstream"}:
             raise ValueError("overflow_policy must be 'drop-oldest', 'sample', or 'pause-upstream'")
         if max_items <= 0:
