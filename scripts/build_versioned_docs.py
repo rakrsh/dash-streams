@@ -76,22 +76,23 @@ def write_versions(versions: list[dict[str, object]]) -> None:
     )
 
 
-def write_root_redirect() -> None:
+def write_root_redirect(target: str) -> None:
+    target_url = f"{target}/"
     (PUBLISH / "index.html").write_text(
-        """<!DOCTYPE html>
+        f"""<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <title>Redirecting</title>
   <noscript>
-    <meta http-equiv="refresh" content="1; url=latest/" />
+    <meta http-equiv="refresh" content="1; url={target_url}" />
   </noscript>
   <script>
-    window.location.replace("latest/" + window.location.search + window.location.hash);
+    window.location.replace("{target_url}" + window.location.search + window.location.hash);
   </script>
 </head>
 <body>
-  Redirecting to <a href="latest/">latest/</a>...
+  Redirecting to <a href="{target_url}">{target_url}</a>...
 </body>
 </html>
 """,
@@ -137,7 +138,8 @@ def main() -> None:
             copy_tree(main_source, PUBLISH / "latest")
         versions = merge_version_entry(versions, version, aliases)
 
-    write_root_redirect()
+    has_latest = any("latest" in entry.get("aliases", []) for entry in versions)
+    write_root_redirect("latest" if has_latest else "dev")
     (PUBLISH / ".nojekyll").write_text("", encoding="utf-8")
     write_versions(versions)
     print(f"Published documentation layout: {PUBLISH}")
