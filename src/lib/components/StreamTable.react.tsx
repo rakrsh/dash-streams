@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RingBuffer } from '../buffer/ringBuffer';
 import { CsvCodec } from '../codecs/csv';
 import { NdjsonCodec } from '../codecs/ndjson';
-import { OverflowPolicy, StreamEnvelope } from '../types';
+import { OverflowPolicy, StreamEnvelope, StreamThemeProps } from '../types';
+import { mergeThemeStyle } from '../theme';
 
-export interface StreamTableProps {
+export interface StreamTableProps extends StreamThemeProps {
   id: string;
   url: string;
   format?: 'ndjson' | 'csv';
@@ -25,6 +26,10 @@ export const StreamTable: React.FC<StreamTableProps> = ({
   overflow_policy = 'drop-oldest',
   height = '400px',
   throttle_ms = 500,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const [rows, setRows] = useState<StreamEnvelope<unknown>[]>([]);
@@ -117,7 +122,12 @@ export const StreamTable: React.FC<StreamTableProps> = ({
   }, [rows]);
 
   return (
-    <div id={id} style={{ height, overflow: 'auto', border: '1px solid #334155' }}>
+    <div
+      id={id}
+      className={className}
+      data-color-scheme={color_scheme}
+      style={mergeThemeStyle({ style: { height, overflow: 'auto', ...style }, theme, color_scheme })}
+    >
       <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'monospace', fontSize: 12 }}>
         <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
         <tbody>

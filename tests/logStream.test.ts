@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sanitizeAnsi, stripAnsi } from '../src/lib/codecs/ansi';
 import { getVisibleWindow } from '../src/lib/components/LogStream.react';
+import { mergeThemeStyle } from '../src/lib/theme';
 
 describe('LogStream helpers', () => {
   it('strips ANSI sequences and control characters', () => {
@@ -18,5 +19,16 @@ describe('LogStream helpers', () => {
   it('returns an empty window for invalid sizes or empty content', () => {
     expect(getVisibleWindow(0, 0, 20, 10)).toEqual({ start: 0, end: 0 });
     expect(getVisibleWindow(0, 200, 20, 0)).toEqual({ start: 0, end: 0 });
+  });
+
+  it('inherits host CSS variables and accepts host overrides', () => {
+    const style = mergeThemeStyle({
+      style: { height: '50vh', padding: 12 },
+      theme: { accent: '#ff6b00', foreground: '#111111' },
+      color_scheme: 'light',
+    });
+    expect(style.background).toContain('var(--dash-streams-background)');
+    expect(style['--dash-streams-accent']).toBe('#ff6b00');
+    expect(style.height).toBe('50vh');
   });
 });

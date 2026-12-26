@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RingBuffer } from '../buffer/ringBuffer';
 import { NdjsonCodec } from '../codecs/ndjson';
 import { FetchSseTransport } from '../transports/fetchSse';
-import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus } from '../types';
+import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus, StreamThemeProps } from '../types';
 import { sanitizeAnsi } from '../codecs/ansi';
+import { mergeThemeStyle } from '../theme';
 
 export interface VisibleWindow {
   start: number;
@@ -27,7 +28,7 @@ export function getVisibleWindow(
   };
 }
 
-export interface LogStreamProps {
+export interface LogStreamProps extends StreamThemeProps {
   id: string;
   url: string;
   format?: 'text' | 'ansi' | 'ndjson' | 'raw';
@@ -54,6 +55,10 @@ export const LogStream: React.FC<LogStreamProps> = ({
   height = '400px',
   row_height = 18,
   throttle_ms = 500,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const [lines, setLines] = useState<StreamEnvelope<unknown>[]>([]);
@@ -211,7 +216,12 @@ export const LogStream: React.FC<LogStreamProps> = ({
   }, [height]);
 
   return (
-    <div id={id} style={{ border: '1px solid #334155', borderRadius: 6, background: '#0f172a', color: '#e2e8f0', fontFamily: 'monospace' }}>
+    <div
+      id={id}
+      className={className}
+      style={mergeThemeStyle({ style, theme, color_scheme })}
+      data-color-scheme={color_scheme}
+    >
       <div style={{ display: 'flex', gap: 8, padding: '6px 10px', borderBottom: '1px solid #334155', alignItems: 'center' }}>
         <span style={{ fontSize: 12, color: status === 'streaming' ? '#4ade80' : '#fbbf24' }}>● {status}</span>
         <input

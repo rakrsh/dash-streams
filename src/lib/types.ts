@@ -12,6 +12,14 @@ export type StreamStatus =
 export type TransportType = 'sse' | 'websocket' | 'fetch' | 'polling';
 export type CodecType = 'text' | 'ansi' | 'ndjson' | 'csv' | 'raw' | 'base64' | 'arrow' | 'messagepack';
 export type OverflowPolicy = 'drop-oldest' | 'sample' | 'pause-upstream';
+export type StreamColorScheme = 'auto' | 'light' | 'dark';
+
+export interface StreamThemeProps {
+  className?: string;
+  style?: Record<string, string | number>;
+  theme?: Record<string, unknown>;
+  color_scheme?: StreamColorScheme;
+}
 
 export interface StreamEnvelope<T = unknown> {
   ts: number;

@@ -39,3 +39,18 @@ The demo covers OpenTelemetry SDK metrics/traces, range-aware file streaming, ge
 downloads, native downloads, and `dash-downloader` descriptors. Tests cover malformed frames,
 unknown and known sizes, 404/410 responses, invalid ranges, cancellation, split payloads,
 OTLP resource/scopes, and retry behavior.
+
+## Design-system compatibility
+
+Dash-streams components accept `className`, `style`, `theme`, and `color_scheme`. They do not
+require dbc, DMC, or DDK and inherit Bootstrap/Mantine/DDK CSS variables when those names exist.
+
+Run the optional design-system demo:
+
+```powershell
+uv run --extra design-systems python examples/app_design_systems_demo.py
+```
+
+DDK is enterprise-licensed and cannot be imported or tested without a valid host environment.
+The DDK example uses only standard Dash containers and `--ddk-*` CSS variables, so a licensed
+host application can supply the actual DDK shell and classes.
