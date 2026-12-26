@@ -14,7 +14,7 @@ from .sse import SseEvent, format_heartbeat, format_sse, parse_last_event_id
 from .StreamSparkline import StreamSparkline
 from .StreamTable import StreamTable
 
-__version__ = "0.1.0"
+__version__ = "0.2.dev0"
 __all__ = [
     "__version__",
     "LogStream",
