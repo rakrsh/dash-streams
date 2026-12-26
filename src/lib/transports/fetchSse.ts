@@ -94,13 +94,26 @@ export class FetchSseTransport implements TransportAdapter {
           }
 
           const { done, value } = result;
-          if (done) break;
+          if (done) {
+            if (config.closeOnDone) {
+              this.closed = true;
+              handlers.onStatus('closed');
+              return;
+            }
+            break;
+          }
           const text = decoder.decode(value, { stream: true });
-          for (const frame of frameDecoder.decode(text)) {
+          const frames = frameDecoder.decode(text);
+          for (const frame of frames) {
             if (frame.id) this.lastCursor = frame.id;
             if (frame.retryMs !== undefined) this.serverRetryMs = frame.retryMs;
-            if (frame.data && !this.paused) {
-              handlers.onChunk(frame.data, frame.id);
+          }
+
+          for (const line of text.split(/\r?\n/)) {
+            if (line.startsWith('id:')) {
+              this.lastCursor = line.slice(3).trim();
+            } else if (line.startsWith('data:') && !this.paused) {
+              handlers.onChunk(line.slice(5).trimStart(), this.lastCursor ?? undefined);
             }
           }
         }

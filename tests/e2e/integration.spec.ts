@@ -2,11 +2,26 @@ import { expect, test } from '@playwright/test';
 
 test('loads telemetry, file, and download demo', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'dash-streams telemetry and download scenarios' }))
-    .toBeVisible();
+  await expect(page.getByText('Performance overview')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download report' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Download generated CSV' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Download native archive' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Native file' })).toBeVisible();
+});
+
+test('integration demo registers one downloader output callback', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('http://127.0.0.1:8050/');
+  await expect(page.getByRole('button', { name: 'Download report' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Native file' })).toBeVisible();
+  await page.waitForTimeout(1_000);
+
+  expect(errors.join('\n')).not.toContain('already in use');
 });
 
 test('telemetry SSE endpoints remain reachable', async ({ request }) => {
@@ -42,4 +57,68 @@ test('file range and downloader descriptors cover edge statuses', async ({ reque
     expect(descriptor.filename).toBeTruthy();
     expect(descriptor.request_id).toBeTruthy();
   }
+});
+
+test('standalone streams bench exposes fault scenarios', async ({ request }) => {
+  for (const route of ['/stream/logs', '/stream/firehose', '/stream/malformed', '/stream/disconnect']) {
+    const response = await request.get(`http://127.0.0.1:8054${route}`);
+    expect(response.status()).toBe(200);
+  }
+});
+
+test('streams bench does not call hooks from a duplicate React instance', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('http://127.0.0.1:8054/');
+  await expect(page.getByText('● streaming').or(page.getByText(/● (connecting|streaming)/)))
+    .toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1_000);
+
+  expect(errors.join('\n')).not.toContain('Invalid hook call');
+  expect(errors.join('\n')).not.toContain('Cannot read properties of null');
+});
+
+test('standalone downloader bench exposes download edge routes', async ({ request }) => {
+  for (const route of ['/download/small', '/download/large', '/download/unicode-name', '/download/empty']) {
+    const response = await request.get(`http://127.0.0.1:8053${route}`);
+    expect(response.status()).toBe(200);
+  }
+  const error = await request.get('http://127.0.0.1:8053/download/error-500');
+  expect(error.status()).toBe(500);
+});
+
+test('ecosystem benches render headings', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8052/');
+  await expect(page.getByRole('heading', { name: /dash-echartsx/i })).toBeVisible();
+
+  await page.goto('http://127.0.0.1:8051/');
+  await expect(page.getByRole('heading', { name: /dash-openlayers/i })).toBeVisible();
+});
+
+test('weather observatory loads and exposes exports and SSE', async ({ page, request }) => {
+  await page.goto('http://127.0.0.1:8055/');
+  await expect(page.getByRole('heading', { name: 'Weather Telemetry Observatory' })).toBeVisible();
+  await expect(page.locator('#weather-theme-select')).toBeVisible();
+  await page.locator('#weather-theme-select').click();
+  await page.getByText('Light', { exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+    .toBe('light');
+  await expect(page.locator('#weather-app')).toContainClass('weather-theme-light');
+  await expect(page.locator('#weather-stream-stats').getByText(/frames/)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.locator('#weather-stream-status')).toHaveText(/streaming|closed/i);
+
+  const csv = await request.get('http://127.0.0.1:8055/api/weather/export.csv?station=pune&days=1');
+  expect(csv.status()).toBe(200);
+
+  const sse = await request.get(
+    'http://127.0.0.1:8055/stream/weather?station=pune&mode=malformed',
+  );
+  expect(sse.status()).toBe(200);
 });
