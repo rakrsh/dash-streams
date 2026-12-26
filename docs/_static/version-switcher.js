@@ -1,0 +1,77 @@
+(() => {
+  const mount = () => {
+    const sidebar = document.querySelector(".sidebar-tree");
+    if (!sidebar || document.querySelector(".version-switcher")) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "version-switcher";
+
+    const label = document.createElement("label");
+    label.textContent = "Documentation version";
+    label.htmlFor = "dash-streams-version-select";
+
+    const select = document.createElement("select");
+    select.id = "dash-streams-version-select";
+    select.setAttribute("aria-label", "Documentation version");
+
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    const repoIndex = pathParts.indexOf("dash-streams");
+    const baseParts = repoIndex >= 0 ? pathParts.slice(0, repoIndex + 1) : pathParts.slice(0, -1);
+    const base = `${window.location.origin}/${baseParts.join("/")}`.replace(/\/$/, "");
+
+    wrapper.append(label, select);
+    sidebar.prepend(wrapper);
+
+    fetch(`${base}/versions.json`)
+      .then((response) => (response.ok ? response.json() : []))
+      .then((versions) => {
+        const entries = Array.isArray(versions) && versions.length
+          ? versions
+          : [
+              { version: "dev", title: "dev", aliases: [] },
+              { version: "latest", title: "latest", aliases: [] },
+            ];
+
+        const seen = new Set();
+        for (const entry of entries) {
+          const names = [entry.version, ...(entry.aliases || [])];
+          for (const name of names) {
+            if (!name || seen.has(name)) continue;
+            seen.add(name);
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = entry.title || name;
+            if (window.location.pathname.includes(`/${name}/`)) option.selected = true;
+            select.append(option);
+          }
+        }
+      })
+      .catch(() => {
+        const option = document.createElement("option");
+        option.value = "latest";
+        option.textContent = "latest";
+        option.selected = true;
+        select.append(option);
+      });
+
+    select.addEventListener("change", () => {
+      const target = select.value;
+      if (!target) return;
+      const marker = window.location.pathname.match(/\/(?:dev|latest|\d+\.\d+(?:\.\d+)?)\//);
+      let suffix = "";
+      if (marker) {
+        suffix = window.location.pathname.slice(
+          marker.index + marker[0].length,
+        );
+      }
+      const normalizedSuffix = suffix.replace(/^\/+/, "");
+      window.location.href = `${base}/${target}/${normalizedSuffix}`;
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();

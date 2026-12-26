@@ -49,7 +49,6 @@ Reference
 
    api
    architecture
-   implementation_plan
    installation
    quickstart
    examples
