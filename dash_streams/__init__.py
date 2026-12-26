@@ -1,7 +1,10 @@
 """dash-streams: General-purpose, telemetry-aware streaming for Plotly Dash."""
 
+from .adapters import CursorRecord, FileTailSource, RedisStreamSource
 from .LogStream import LogStream
 from .sse import SseEvent, format_heartbeat, format_sse, parse_last_event_id
+from .StreamSparkline import StreamSparkline
+from .StreamTable import StreamTable
 
 __version__ = "0.1.0"
 __all__ = [
@@ -11,6 +14,11 @@ __all__ = [
     "format_heartbeat",
     "format_sse",
     "parse_last_event_id",
+    "CursorRecord",
+    "RedisStreamSource",
+    "FileTailSource",
+    "StreamTable",
+    "StreamSparkline",
 ]
 
 _js_dist = [

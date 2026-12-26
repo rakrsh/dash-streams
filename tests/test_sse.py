@@ -5,8 +5,11 @@ from pathlib import Path
 import pytest
 
 from dash_streams import (
+    FileTailSource,
     LogStream,
     SseEvent,
+    StreamSparkline,
+    StreamTable,
     format_sse,
     parse_last_event_id,
 )
@@ -92,3 +95,21 @@ def test_format_sse_payload_variants(data: object, expected: str) -> None:
 def test_wheel_asset_manifest_is_published() -> None:
     package_root = Path(__file__).parents[1] / "dash_streams"
     assert (package_root / "dash_streams.min.js").is_file()
+
+
+def test_structured_view_wrappers() -> None:
+    table = StreamTable(id="table", url="/table", format="csv")
+    sparkline = StreamSparkline(id="metrics", url="/metrics", max_points=100)
+    assert table.to_plotly_json()["props"]["format"] == "csv"
+    assert sparkline.to_plotly_json()["props"]["max_points"] == 100
+
+
+def test_file_tail_source_tracks_byte_offsets(tmp_path: Path) -> None:
+    source_file = tmp_path / "stream.log"
+    source_file.write_bytes(b"first\nsecond\n")
+    source = FileTailSource(source_file)
+
+    records, offset = source.read_from(0)
+    assert [record.payload for record in records] == ["first", "second"]
+    assert offset == len(b"first\nsecond\n")
+    assert source.read_from(offset) == ([], offset)

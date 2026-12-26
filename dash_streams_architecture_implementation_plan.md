@@ -194,11 +194,13 @@ Python package responsibilities:
 - **Phase 0 — Implemented:** Dash/React bundle, Python wrapper, demo, CI, security, releases, and docs.
 - **Phase 1A — Implemented at MVP core level:** Ring buffer, NDJSON/SSE framing, Fetch SSE, cursor resume,
   throttled bridge, and focused boundary/overflow tests.
-- **Phase 1B — In progress:** Log rendering now has fixed-row bounded virtualization, pause controls,
-  follow/filter behavior, and ANSI control-sequence sanitization. Browser integration and 10k+ throughput
-  validation remain.
-- **Phase 2 — Not implemented:** Telemetry envelopes and structured views.
-- **Phase 3 — Not implemented:** WebSocket/polling, binary codecs, server adapters, and control channel.
+- **Phase 1B — Implemented at MVP core level:** Fixed-row bounded virtualization, pause controls,
+  follow/filter behavior, ANSI sanitization, and the ring/codec benchmark gate.
+- **Phase 2 — Implemented:** OTel metric/trace adapters, CSV codec, StreamTable, StreamSparkline,
+  and raw/base64/length-prefixed binary primitives.
+- **Phase 3 — Implemented at adapter level:** WebSocket, polling, Redis Stream source, file-tail cursor
+  source, and length-prefixed binary framing. Arrow/MessagePack-specific decoders and WebSocket filter
+  control remain format/runtime integrations.
 
 ### Phase 0 — Packaging & Component Harness (`v0.1.0-alpha`)
 
