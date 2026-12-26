@@ -13,6 +13,7 @@ export { PollingTransport } from './transports/polling';
 export { StreamTable } from './components/StreamTable.react';
 export { StreamSparkline } from './components/StreamSparkline.react';
 export { ArrowIpcCodec, MessagePackCodec } from './codecs/structuredBinary';
+export { mergeThemeStyle } from './theme';
 export { FileStreamTransport } from './transports/fileStream';
 export { FileDownload } from './components/FileDownload.react';
 export { validateFileDownloadDescriptor } from './components/FileDownload.react';

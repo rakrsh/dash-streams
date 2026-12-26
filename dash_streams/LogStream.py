@@ -29,6 +29,10 @@ class LogStream(Component):
         "stats",
         "last_cursor",
         "error",
+        "className",
+        "style",
+        "theme",
+        "color_scheme",
     ]
 
     def __init__(
@@ -48,7 +52,13 @@ class LogStream(Component):
         stats: Optional[Dict[str, Any]] = None,
         last_cursor: Optional[str] = None,
         error: Optional[str] = None,
+        className: Optional[str] = None,
+        style: Optional[Dict[str, Any]] = None,
+        theme: Optional[Dict[str, Any]] = None,
+        color_scheme: str = "auto",
     ) -> None:
+        if color_scheme not in {"auto", "light", "dark"}:
+            raise ValueError("color_scheme must be 'auto', 'light', or 'dark'")
         if format not in {"text", "ansi", "ndjson", "raw"}:
             raise ValueError("format must be 'text', 'ansi', 'ndjson', or 'raw'")
         if overflow_policy not in {"drop-oldest", "sample", "pause-upstream"}:
@@ -78,4 +88,8 @@ class LogStream(Component):
             stats=stats,
             last_cursor=last_cursor,
             error=error,
+            className=className,
+            style=style,
+            theme=theme,
+            color_scheme=color_scheme,
         )

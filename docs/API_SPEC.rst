@@ -91,3 +91,22 @@ Descriptor fields:
 * ``request_id``: Unique operation identifier
 * ``size_bytes``: Optional known content length
 * ``mode``: Optional ``auto``, ``stream``, or ``native`` override
+
+Design-System Adaptation
+------------------------
+
+Every visual component accepts framework-neutral styling props:
+
+* ``className``: Host framework utility classes or app-owned classes
+* ``style``: Inline style overrides
+* ``theme``: Named values mapped to ``--dash-streams-*`` CSS variables
+* ``color_scheme``: ``auto``, ``light``, or ``dark``
+
+Built-in CSS-variable fallbacks adapt to Bootstrap, Mantine, and host-defined DDK variables:
+
+* ``--bs-*`` for Dash Bootstrap Components
+* ``--mantine-*`` for Dash Mantine Components
+* ``--ddk-*`` for enterprise DDK host themes
+
+Components do not import or require dbc, DMC, or DDK. They remain standard Dash/React components
+that can be placed inside any host container.

@@ -317,6 +317,18 @@ wheels = [
 ]
 
 [[package]]
+name = "dash-bootstrap-components"
+version = "2.0.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dash" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cc/d4/5b7da808ff5acb3a6ca702f504d8ef05bc7d4c475b18dadefd783b1120c3/dash_bootstrap_components-2.0.4.tar.gz", hash = "sha256:c3206c0923774bbc6a6ddaa7822b8d9aa5326b0d3c1e7cd795cc975025fe2484", size = 115599, upload-time = "2025-08-20T19:42:09.449Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/38/1efeec8b4d741c09ccd169baf8a00c07a0176b58e418d4cd0c30dffedd22/dash_bootstrap_components-2.0.4-py3-none-any.whl", hash = "sha256:767cf0084586c1b2b614ccf50f79fe4525fdbbf8e3a161ed60016e584a14f5d1", size = 204044, upload-time = "2025-08-20T19:42:07.928Z" },
+]
+
+[[package]]
 name = "dash-downloader"
 version = "0.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -329,6 +341,18 @@ wheels = [
 ]
 
 [[package]]
+name = "dash-mantine-components"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dash" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a4/60/cac0d574b3d28a5858f7a5c5ff4a38b094efd41095f893742bcce12a4eca/dash_mantine_components-3.1.0.tar.gz", hash = "sha256:399461b56592b05ce56482dec7a20f01dd2ec219836b90d9ca3177df97be787e", size = 1190156, upload-time = "2026-12-08T13:46:51.506Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/e4/db22bce27871b7b2e2a47c6a92fac61f736cea05cba66e6703ef06238d32/dash_mantine_components-3.1.0-py3-none-any.whl", hash = "sha256:3dc78f220fcaad6c5eedfbd0caa6a52a9acf78a54463f099e9d92a75774d9d20", size = 1689497, upload-time = "2026-12-08T13:46:48.62Z" },
+]
+
+[[package]]
 name = "dash-streams"
 version = "0.1.0"
 source = { editable = "." }
@@ -337,6 +361,10 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+design-systems = [
+    { name = "dash-bootstrap-components" },
+    { name = "dash-mantine-components" },
+]
 dev = [
     { name = "playwright" },
     { name = "pre-commit", version = "4.6.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -364,7 +392,9 @@ server = [
 [package.metadata]
 requires-dist = [
     { name = "dash", specifier = ">=2.14.0" },
+    { name = "dash-bootstrap-components", marker = "extra == 'design-systems'", specifier = ">=1.6" },
     { name = "dash-downloader", marker = "extra == 'integration'", specifier = "==0.1.0" },
+    { name = "dash-mantine-components", marker = "extra == 'design-systems'", specifier = ">=0.14" },
     { name = "furo", marker = "extra == 'docs'", specifier = ">=2024.8.6" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'integration'", specifier = ">=1.27" },
     { name = "opentelemetry-sdk", marker = "extra == 'integration'", specifier = ">=1.27" },
@@ -378,7 +408,7 @@ requires-dist = [
     { name = "sphinx-multiversion", marker = "extra == 'docs'", specifier = ">=0.2.4" },
     { name = "starlette", marker = "extra == 'server'", specifier = ">=0.37.0" },
 ]
-provides-extras = ["dev", "server", "docs", "integration"]
+provides-extras = ["dev", "server", "docs", "integration", "design-systems"]
 
 [[package]]
 name = "distlib"

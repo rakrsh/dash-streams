@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { StreamThemeProps } from '../types';
+import { mergeThemeStyle } from '../theme';
 
-export interface StreamSparklineProps {
+export interface StreamSparklineProps extends StreamThemeProps {
   id: string;
   url: string;
   max_points?: number;
@@ -17,6 +19,10 @@ export const StreamSparkline: React.FC<StreamSparklineProps> = ({
   height = 160,
   width = 640,
   throttle_ms = 500,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -94,7 +100,17 @@ export const StreamSparkline: React.FC<StreamSparklineProps> = ({
     context.stroke();
   }, [received, width, height]);
 
-  return <canvas id={id} ref={canvasRef} width={width} height={height} />;
+  return (
+    <canvas
+      id={id}
+      ref={canvasRef}
+      width={width}
+      height={height}
+      className={className}
+      data-color-scheme={color_scheme}
+      style={mergeThemeStyle({ style: { width, height, ...style }, theme, color_scheme })}
+    />
+  );
 };
 
 export default StreamSparkline;
