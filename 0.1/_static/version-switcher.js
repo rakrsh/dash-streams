@@ -1,5 +1,26 @@
 (() => {
   const mount = () => {
+    if (!document.querySelector("#dash-streams-version-switcher-style")) {
+      const style = document.createElement("style");
+      style.id = "dash-streams-version-switcher-style";
+      style.textContent = `
+        .version-switcher label {
+          position: static !important;
+          display: block !important;
+          float: none !important;
+          width: 100% !important;
+          margin: 0 0 6px !important;
+        }
+        .version-switcher select {
+          position: static !important;
+          display: block !important;
+          float: none !important;
+          width: 100% !important;
+        }
+      `;
+      document.head.append(style);
+    }
+
     const sidebar =
       document.querySelector(".sidebar-tree") ||
       document.querySelector("aside.sidebar") ||
