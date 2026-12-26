@@ -23,6 +23,7 @@ class LogStream(Component):
         "overflow_policy",
         "paused",
         "height",
+        "row_height",
         "throttle_ms",
         "status",
         "stats",
@@ -41,14 +42,15 @@ class LogStream(Component):
         overflow_policy: str = "drop-oldest",
         paused: bool = False,
         height: str = "400px",
+        row_height: int = 18,
         throttle_ms: int = 500,
         status: Optional[str] = None,
         stats: Optional[Dict[str, Any]] = None,
         last_cursor: Optional[str] = None,
         error: Optional[str] = None,
     ) -> None:
-        if format not in {"text", "ndjson"}:
-            raise ValueError("format must be 'text' or 'ndjson'")
+        if format not in {"text", "ansi", "ndjson"}:
+            raise ValueError("format must be 'text', 'ansi', or 'ndjson'")
         if overflow_policy not in {"drop-oldest", "sample", "pause-upstream"}:
             raise ValueError("overflow_policy must be 'drop-oldest', 'sample', or 'pause-upstream'")
         if max_items <= 0:
@@ -57,6 +59,8 @@ class LogStream(Component):
             raise ValueError("max_bytes must be greater than zero")
         if throttle_ms <= 0:
             raise ValueError("throttle_ms must be greater than zero")
+        if row_height <= 0:
+            raise ValueError("row_height must be greater than zero")
 
         super().__init__(
             id=id,
@@ -68,6 +72,7 @@ class LogStream(Component):
             overflow_policy=overflow_policy,
             paused=paused,
             height=height,
+            row_height=row_height,
             throttle_ms=throttle_ms,
             status=status,
             stats=stats,

@@ -54,6 +54,13 @@ def test_log_stream_component_props() -> None:
     assert payload["props"]["last_cursor"] is None
 
 
+def test_log_stream_accepts_ansi_format() -> None:
+    component = LogStream(id="logs", url="/stream/logs", format="ansi", row_height=24)
+    payload = component.to_plotly_json()
+    assert payload["props"]["format"] == "ansi"
+    assert payload["props"]["row_height"] == 24
+
+
 @pytest.mark.parametrize(
     ("keyword", "value"),
     [

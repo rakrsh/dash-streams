@@ -189,6 +189,17 @@ Python package responsibilities:
 
 ## 5. Phased Implementation Plan
 
+### Implementation Status
+
+- **Phase 0 — Implemented:** Dash/React bundle, Python wrapper, demo, CI, security, releases, and docs.
+- **Phase 1A — Implemented at MVP core level:** Ring buffer, NDJSON/SSE framing, Fetch SSE, cursor resume,
+  throttled bridge, and focused boundary/overflow tests.
+- **Phase 1B — In progress:** Log rendering now has fixed-row bounded virtualization, pause controls,
+  follow/filter behavior, and ANSI control-sequence sanitization. Browser integration and 10k+ throughput
+  validation remain.
+- **Phase 2 — Not implemented:** Telemetry envelopes and structured views.
+- **Phase 3 — Not implemented:** WebSocket/polling, binary codecs, server adapters, and control channel.
+
 ### Phase 0 — Packaging & Component Harness (`v0.1.0-alpha`)
 
 - **Goal:** Establish a reproducible Dash/React build before adding features.

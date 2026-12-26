@@ -58,3 +58,10 @@ oversized-frame, item-overflow, and byte-overflow tests.
 
 Transport tests cover SSE framing, split UTF-8, retry/fatal classification, jitter,
 heartbeat timeout, close cleanup, and resume cursors.
+
+Current Status
+--------------
+
+Phase 0 and the MVP core of Phase 1A are implemented. Fixed-row bounded virtualization,
+pause/resume controls, and ANSI sanitization are now part of Phase 1B. Telemetry structured
+views and the Phase 3 ecosystem adapters remain planned work.
