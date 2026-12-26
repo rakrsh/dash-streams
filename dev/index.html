@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Component API Spec" href="API_SPEC.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Component API Spec" href="api.html">
 
     <!-- Generated with Sphinx 7.4.7 and Furo 2025.12.19 -->
         <title>dash-streams</title>
@@ -192,9 +192,15 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul>
-<li class="toctree-l1"><a class="reference internal" href="API_SPEC.html">Component API Spec</a></li>
-<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="IMPLEMENTATION_PLAN.html">Implementation Plan</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="implementation_plan.html">Implementation Plan</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transports.html">Transports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html">OpenTelemetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a></li>
 </ul>
 
 </div>
@@ -279,31 +285,71 @@ updates.</p>
 <h2>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="API_SPEC.html">Component API Spec</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="API_SPEC.html#streamclient-headless"><code class="docutils literal notranslate"><span class="pre">StreamClient</span></code> (Headless)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="API_SPEC.html#logstream-visual-viewer"><code class="docutils literal notranslate"><span class="pre">LogStream</span></code> (Visual Viewer)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="API_SPEC.html#file-and-downloader-integration">File and Downloader Integration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="API_SPEC.html#design-system-adaptation">Design-System Adaptation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api.html#streamclient-headless"><code class="docutils literal notranslate"><span class="pre">StreamClient</span></code> (Headless)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#logstream-visual-viewer"><code class="docutils literal notranslate"><span class="pre">LogStream</span></code> (Visual Viewer)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#file-and-downloader-integration">File and Downloader Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#design-system-adaptation">Design-System Adaptation</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="ARCHITECTURE.html">Architecture</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#design-philosophy">Design Philosophy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#four-layer-pipeline">Four-Layer Pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#connection-state-machine">Connection State Machine</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#multi-worker-server-reality">Multi-Worker Server Reality</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#binary-and-control-extensions">Binary and Control Extensions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ARCHITECTURE.html#telemetry-file-and-download-scenarios">Telemetry, File, and Download Scenarios</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#design-philosophy">Design Philosophy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#four-layer-pipeline">Four-Layer Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#connection-state-machine">Connection State Machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#multi-worker-server-reality">Multi-Worker Server Reality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#binary-and-control-extensions">Binary and Control Extensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#telemetry-file-and-download-scenarios">Telemetry, File, and Download Scenarios</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="IMPLEMENTATION_PLAN.html">Implementation Plan</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#phase-0-packaging-and-component-harness">Phase 0: Packaging and Component Harness</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#phase-1a-core-hot-path">Phase 1A: Core Hot Path</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#phase-1b-production-log-viewer">Phase 1B: Production Log Viewer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#phase-2-telemetry-and-structured-views">Phase 2: Telemetry and Structured Views</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#phase-3-ecosystem-and-scale">Phase 3: Ecosystem and Scale</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#ring-buffer-contract">Ring-Buffer Contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#test-and-benchmark-requirements">Test and Benchmark Requirements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="IMPLEMENTATION_PLAN.html#current-status">Current Status</a></li>
+<li class="toctree-l1"><a class="reference internal" href="implementation_plan.html">Implementation Plan</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#phase-0-packaging-and-component-harness">Phase 0: Packaging and Component Harness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#phase-1a-core-hot-path">Phase 1A: Core Hot Path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#phase-1b-production-log-viewer">Phase 1B: Production Log Viewer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#phase-2-telemetry-and-structured-views">Phase 2: Telemetry and Structured Views</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#phase-3-ecosystem-and-scale">Phase 3: Ecosystem and Scale</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#ring-buffer-contract">Ring-Buffer Contract</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#test-and-benchmark-requirements">Test and Benchmark Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementation_plan.html#current-status">Current Status</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#pypi">PyPI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#python-requirements">Python requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#optional-dependencies">Optional dependencies</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#log-stream">Log stream</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#sse-producer">SSE producer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#theme-switching">Theme switching</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#weather-observatory-demo">Weather observatory demo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#weather-observatory">Weather observatory</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#core-stream-bench">Core stream bench</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#downloader-bench">Downloader bench</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#echartsx-bench">EChartsX bench</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#openlayers-bench">OpenLayers bench</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="transports.html">Transports</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="transports.html#fetch-sse">Fetch SSE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="transports.html#websocket">WebSocket</a></li>
+<li class="toctree-l2"><a class="reference internal" href="transports.html#polling">Polling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="transports.html#backpressure">Backpressure</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="telemetry.html">OpenTelemetry</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="telemetry.html#simplified-metric-payload">Simplified metric payload</a></li>
+<li class="toctree-l2"><a class="reference internal" href="telemetry.html#simplified-trace-payload">Simplified trace payload</a></li>
+<li class="toctree-l2"><a class="reference internal" href="telemetry.html#otlp-json">OTLP JSON</a></li>
+<li class="toctree-l2"><a class="reference internal" href="telemetry.html#weather-suite">Weather suite</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="downloads.html#modes">Modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="downloads.html#descriptor-fields">Descriptor fields</a></li>
 </ul>
 </li>
 </ul>
@@ -316,7 +362,7 @@ updates.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="API_SPEC.html">
+          <a class="next-page" href="api.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
