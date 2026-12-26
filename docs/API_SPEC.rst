@@ -71,6 +71,8 @@ Component API Spec
 ``LogStream`` inherits the connection and buffer props from ``StreamClient``:
 
 * ``height``: CSS height, default ``"400px"``
+* ``row_height``: Fixed row height in pixels, default ``18``
+* ``format``: ``text``, ``ansi``, or ``ndjson``
 * ``follow``: Auto-scroll to the latest item
 * ``filter``: Client-side substring or regex filter
 * ``levelFilter``: Severity values such as ``INFO``, ``WARN``, and ``ERROR``

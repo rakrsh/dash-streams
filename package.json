@@ -7,6 +7,7 @@
     "build": "npm run typecheck && esbuild src/lib/index.ts --bundle --format=iife --global-name=dash_streams --outfile=dash_streams/dash_streams.min.js --loader:.tsx=tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "benchmark": "vitest run tests/ringBuffer.benchmark.test.ts",
     "lint": "eslint src --ext .ts,.tsx"
   },
   "license": "Apache-2.0",

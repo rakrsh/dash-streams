@@ -3,17 +3,41 @@ import { RingBuffer } from '../buffer/ringBuffer';
 import { NdjsonCodec } from '../codecs/ndjson';
 import { FetchSseTransport } from '../transports/fetchSse';
 import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus } from '../types';
+import { sanitizeAnsi } from '../codecs/ansi';
+
+export interface VisibleWindow {
+  start: number;
+  end: number;
+}
+
+export function getVisibleWindow(
+  scrollTop: number,
+  viewportHeight: number,
+  rowHeight: number,
+  itemCount: number
+): VisibleWindow {
+  if (itemCount === 0 || viewportHeight <= 0 || rowHeight <= 0) {
+    return { start: 0, end: 0 };
+  }
+  const start = Math.max(0, Math.floor(scrollTop / rowHeight) - 5);
+  const visibleCount = Math.ceil(viewportHeight / rowHeight);
+  return {
+    start,
+    end: Math.min(itemCount, start + visibleCount + 10),
+  };
+}
 
 export interface LogStreamProps {
   id: string;
   url: string;
-  format?: 'text' | 'ndjson';
+  format?: 'text' | 'ansi' | 'ndjson';
   headers?: Record<string, string>;
   max_items?: number;
   max_bytes?: number;
   overflow_policy?: OverflowPolicy;
   paused?: boolean;
   height?: string;
+  row_height?: number;
   throttle_ms?: number;
   setProps?: (props: Partial<LogStreamProps> & { status?: StreamStatus; stats?: StreamStats; last_cursor?: string | null }) => void;
 }
@@ -28,6 +52,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
   overflow_policy = 'drop-oldest',
   paused = false,
   height = '400px',
+  row_height = 18,
   throttle_ms = 500,
   setProps,
 }) => {
@@ -35,7 +60,10 @@ export const LogStream: React.FC<LogStreamProps> = ({
   const [status, setStatus] = useState<StreamStatus>('idle');
   const [filter, setFilter] = useState('');
   const [follow, setFollow] = useState(true);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(400);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const transportRef = useRef<FetchSseTransport | null>(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -47,10 +75,12 @@ export const LogStream: React.FC<LogStreamProps> = ({
     });
     const ndjson = new NdjsonCodec();
     const transport = new FetchSseTransport();
+    transportRef.current = transport;
     let received = 0;
     let totalBytes = 0;
     let lastCursor: string | null = null;
     let latestStatus: StreamStatus = 'idle';
+    let backpressurePaused = false;
     let dirty = false;
 
     const rafId = { current: 0 };
@@ -92,20 +122,46 @@ export const LogStream: React.FC<LogStreamProps> = ({
             for (const env of ndjson.decode(chunk, cursor)) {
               received += 1;
               totalBytes += env.byteSize;
-              buffer.push(env);
+              const accepted = buffer.push(env);
+              if (!accepted && overflow_policy === 'pause-upstream') {
+                transport.pause();
+                backpressurePaused = true;
+                latestStatus = 'paused';
+                setStatus('paused');
+              }
+              if (accepted && backpressurePaused &&
+                buffer.length < max_items && buffer.bytes < max_bytes) {
+                transport.resume();
+                backpressurePaused = false;
+                latestStatus = 'streaming';
+                setStatus('streaming');
+              }
               dirty = true;
             }
           } else {
             const env: StreamEnvelope<string> = {
               ts: Date.now(),
               kind: 'log',
-              payload: chunk,
+              payload: format === 'ansi' ? sanitizeAnsi(chunk) : chunk,
               cursor,
               byteSize: new TextEncoder().encode(chunk).byteLength,
             };
             received += 1;
             totalBytes += env.byteSize;
-            buffer.push(env);
+            const accepted = buffer.push(env);
+            if (!accepted && overflow_policy === 'pause-upstream') {
+              transport.pause();
+              backpressurePaused = true;
+              latestStatus = 'paused';
+              setStatus('paused');
+            }
+            if (accepted && backpressurePaused &&
+              buffer.length < max_items && buffer.bytes < max_bytes) {
+              transport.resume();
+              backpressurePaused = false;
+              latestStatus = 'streaming';
+              setStatus('streaming');
+            }
             dirty = true;
           }
         },
@@ -116,8 +172,17 @@ export const LogStream: React.FC<LogStreamProps> = ({
       cancelAnimationFrame(rafId.current);
       window.clearInterval(statsTimer);
       transport.close();
+      transportRef.current = null;
     };
   }, [url, format, headers, max_items, max_bytes, overflow_policy, throttle_ms, setProps]);
+
+  useEffect(() => {
+    if (paused) {
+      transportRef.current?.pause();
+    } else {
+      transportRef.current?.resume();
+    }
+  }, [paused]);
 
   const visibleLines = useMemo(() => {
     if (!filter) return lines;
@@ -125,11 +190,25 @@ export const LogStream: React.FC<LogStreamProps> = ({
     return lines.filter((item) => JSON.stringify(item.payload).toLowerCase().includes(lower));
   }, [lines, filter]);
 
+  const windowedLines = useMemo(() => {
+    const window = getVisibleWindow(scrollTop, viewportHeight, row_height, visibleLines.length);
+    return {
+      ...window,
+      lines: visibleLines.slice(window.start, window.end),
+    };
+  }, [visibleLines, scrollTop, viewportHeight, row_height]);
+
   useEffect(() => {
     if (follow && containerRef.current) {
       containerRef.current.scrollTop = containerRef.current.scrollHeight;
     }
   }, [visibleLines, follow]);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    setViewportHeight(element.clientHeight);
+  }, [height]);
 
   return (
     <div id={id} style={{ border: '1px solid #334155', borderRadius: 6, background: '#0f172a', color: '#e2e8f0', fontFamily: 'monospace' }}>
@@ -153,16 +232,27 @@ export const LogStream: React.FC<LogStreamProps> = ({
         ref={containerRef}
         onScroll={(e) => {
           const el = e.currentTarget;
+          setScrollTop(el.scrollTop);
+          setViewportHeight(el.clientHeight);
           const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
           if (!atBottom && follow) setFollow(false);
         }}
         style={{ height, overflowY: 'auto', padding: 8, fontSize: 12, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}
       >
-        {visibleLines.map((env, idx) => (
-          <div key={env.cursor ?? idx}>
-            {typeof env.payload === 'string' ? env.payload : JSON.stringify(env.payload)}
+        {viewportHeight > 0 && (
+          <div style={{ height: visibleLines.length * row_height, position: 'relative' }}>
+            <div style={{ position: 'absolute', top: windowedLines.start * row_height, left: 0, right: 0 }}>
+              {windowedLines.lines.map((env, idx) => (
+                <div
+                  key={env.cursor ?? windowedLines.start + idx}
+                  style={{ height: row_height, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                >
+                  {typeof env.payload === 'string' ? env.payload : JSON.stringify(env.payload)}
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );
