@@ -53,6 +53,8 @@ cover/
 site/
 site-multi/
 examples/exports/
+test-results/
+playwright-report/
 
 # Translations
 *.mo
