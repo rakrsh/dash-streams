@@ -1,12 +1,16 @@
 .version-switcher {
   position: relative;
-  margin: 0 0 12px;
-  padding: 0 12px;
+  display: block;
+  width: auto;
+  box-sizing: border-box;
+  margin: 0 12px 12px;
+  padding: 0;
 }
 
 .version-switcher label {
   display: block;
-  margin-bottom: 4px;
+  width: 100%;
+  margin: 0 0 6px;
   color: var(--color-foreground-secondary);
   font-size: 0.72rem;
   font-weight: 700;
@@ -15,6 +19,8 @@
 }
 
 .version-switcher select {
+  display: block;
+  box-sizing: border-box;
   width: 100%;
   min-height: 36px;
   padding: 6px 30px 6px 10px;
