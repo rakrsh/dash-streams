@@ -1,6 +1,9 @@
 (() => {
   const mount = () => {
-    const sidebar = document.querySelector(".sidebar-tree");
+    const sidebar =
+      document.querySelector(".sidebar-tree") ||
+      document.querySelector("aside.sidebar") ||
+      document.querySelector(".sidebar-drawer");
     if (!sidebar || document.querySelector(".version-switcher")) return;
 
     const wrapper = document.createElement("div");
@@ -16,7 +19,9 @@
 
     const pathParts = window.location.pathname.split("/").filter(Boolean);
     const repoIndex = pathParts.indexOf("dash-streams");
-    const baseParts = repoIndex >= 0 ? pathParts.slice(0, repoIndex + 1) : pathParts.slice(0, -1);
+    const baseParts = repoIndex >= 0
+      ? pathParts.slice(0, repoIndex + 1)
+      : pathParts.slice(0, 2);
     const base = `${window.location.origin}/${baseParts.join("/")}`.replace(/\/$/, "");
 
     wrapper.append(label, select);
