@@ -41,17 +41,17 @@ Run the included Flask/Dash example:
 
    uv run --extra dev python examples/app_sse_demo.py
 
-Reference
----------
+Documentation
+-------------
 
 .. toctree::
    :maxdepth: 2
 
-   api
-   architecture
-   installation
    quickstart
+   installation
    examples
+   api
    transports
    telemetry
    downloads
+   architecture

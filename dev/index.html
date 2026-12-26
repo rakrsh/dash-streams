@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Component API Spec" href="api.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Quickstart" href="quickstart.html">
 
     <!-- Generated with Sphinx 7.4.7 and Furo 2025.12.19 -->
         <title>dash-streams</title>
@@ -193,14 +193,14 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a></li>
-<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
-<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transports.html">Transports</a></li>
 <li class="toctree-l1"><a class="reference internal" href="telemetry.html">OpenTelemetry</a></li>
 <li class="toctree-l1"><a class="reference internal" href="downloads.html">Downloads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
 </ul>
 
 </div>
@@ -281,36 +281,20 @@ updates.</p>
 </pre></div>
 </div>
 </section>
-<section id="reference">
-<h2>Reference<a class="headerlink" href="#reference" title="Link to this heading">¶</a></h2>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api.html#streamclient-headless"><code class="docutils literal notranslate"><span class="pre">StreamClient</span></code> (Headless)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#logstream-visual-viewer"><code class="docutils literal notranslate"><span class="pre">LogStream</span></code> (Visual Viewer)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#file-and-downloader-integration">File and Downloader Integration</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api.html#design-system-adaptation">Design-System Adaptation</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#design-philosophy">Design Philosophy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#four-layer-pipeline">Four-Layer Pipeline</a></li>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#connection-state-machine">Connection State Machine</a></li>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#multi-worker-server-reality">Multi-Worker Server Reality</a></li>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#binary-and-control-extensions">Binary and Control Extensions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="architecture.html#telemetry-file-and-download-scenarios">Telemetry, File, and Download Scenarios</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#log-stream">Log stream</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#sse-producer">SSE producer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#theme-switching">Theme switching</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="installation.html#pypi">PyPI</a></li>
 <li class="toctree-l2"><a class="reference internal" href="installation.html#python-requirements">Python requirements</a></li>
 <li class="toctree-l2"><a class="reference internal" href="installation.html#optional-dependencies">Optional dependencies</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#log-stream">Log stream</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#sse-producer">SSE producer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="quickstart.html#theme-switching">Theme switching</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a><ul>
@@ -320,6 +304,13 @@ updates.</p>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#downloader-bench">Downloader bench</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#echartsx-bench">EChartsX bench</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#openlayers-bench">OpenLayers bench</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">Component API Spec</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api.html#streamclient-headless"><code class="docutils literal notranslate"><span class="pre">StreamClient</span></code> (Headless)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#logstream-visual-viewer"><code class="docutils literal notranslate"><span class="pre">LogStream</span></code> (Visual Viewer)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#file-and-downloader-integration">File and Downloader Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api.html#design-system-adaptation">Design-System Adaptation</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="transports.html">Transports</a><ul>
@@ -341,6 +332,15 @@ updates.</p>
 <li class="toctree-l2"><a class="reference internal" href="downloads.html#descriptor-fields">Descriptor fields</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#design-philosophy">Design Philosophy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#four-layer-pipeline">Four-Layer Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#connection-state-machine">Connection State Machine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#multi-worker-server-reality">Multi-Worker Server Reality</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#binary-and-control-extensions">Binary and Control Extensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="architecture.html#telemetry-file-and-download-scenarios">Telemetry, File, and Download Scenarios</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>
@@ -351,12 +351,12 @@ updates.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="api.html">
+          <a class="next-page" href="quickstart.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Component API Spec</div>
+                <div class="title">Quickstart</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -395,7 +395,7 @@ updates.</p>
 <li><a class="reference internal" href="#quick-start">Quick start</a></li>
 <li><a class="reference internal" href="#security-model">Security model</a></li>
 <li><a class="reference internal" href="#demo">Demo</a></li>
-<li><a class="reference internal" href="#reference">Reference</a></li>
+<li><a class="reference internal" href="#documentation">Documentation</a></li>
 </ul>
 </li>
 </ul>
