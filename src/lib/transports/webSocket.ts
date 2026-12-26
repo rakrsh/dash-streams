@@ -5,6 +5,11 @@ export class WebSocketTransport implements TransportAdapter {
   private socket: WebSocket | null = null;
   private closed = false;
   private paused = false;
+  sendControl(control: Record<string, unknown>): boolean {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(JSON.stringify(control));
+    return true;
+  }
 
   connect(
     config: TransportConfig,
@@ -49,5 +54,6 @@ export class WebSocketTransport implements TransportAdapter {
   close(): void {
     this.closed = true;
     this.socket?.close();
+    this.socket = null;
   }
 }

@@ -4,6 +4,8 @@ import { Base64Codec, LengthPrefixedCodec, RawCodec } from '../src/lib/codecs/bi
 import { toMetricEnvelope, toTraceEnvelope } from '../src/lib/codecs/otel';
 import { PollingTransport } from '../src/lib/transports/polling';
 import { WebSocketTransport } from '../src/lib/transports/webSocket';
+import { ArrowIpcCodec, MessagePackCodec } from '../src/lib/codecs/structuredBinary';
+import { tableFromArrays, tableToIPC } from 'apache-arrow';
 
 describe('structured and binary codecs', () => {
   it('parses split CSV chunks and quoted commas', () => {
@@ -35,6 +37,22 @@ describe('structured and binary codecs', () => {
     expect(codec.decode(encoded.slice(0, 2))).toEqual([]);
     expect(Array.from(codec.decode(encoded.slice(2))[0])).toEqual([1, 2, 3]);
   });
+
+  it('decodes split Arrow IPC frames and MessagePack payloads', () => {
+    const table = tableFromArrays({ value: [1, 2] });
+    const encoded = tableToIPC(table);
+    const split = encoded instanceof Uint8Array
+      ? [encoded.slice(0, 20), encoded.slice(20)]
+      : [new Uint8Array()];
+    expect(new ArrowIpcCodec().decode(split)).toEqual([
+      { value: 1 },
+      { value: 2 },
+    ]);
+
+    const messagePack = new MessagePackCodec();
+    const payload = { kind: 'metric', value: 99 };
+    expect(messagePack.decode(messagePack.encode(payload))).toEqual(payload);
+  });
 });
 
 describe('fallback transports', () => {
@@ -60,13 +78,18 @@ describe('fallback transports', () => {
 
   it('WebSocket transport closes and reports closed state', () => {
     const close = vi.fn();
-    vi.stubGlobal('WebSocket', class {
+    const send = vi.fn();
+    const WebSocketMock = class {
+      static OPEN = 1;
+      readyState = 1;
       onopen: (() => void) | null = null;
       onerror: (() => void) | null = null;
       onclose: (() => void) | null = null;
       onmessage: ((event: MessageEvent) => void) | null = null;
       close = close;
-    });
+      send = send;
+    };
+    vi.stubGlobal('WebSocket', WebSocketMock);
 
     const transport = new WebSocketTransport();
     const statuses: string[] = [];
@@ -76,5 +99,6 @@ describe('fallback transports', () => {
     });
     transport.close();
     expect(close).toHaveBeenCalled();
+    expect(transport.sendControl({ type: 'filter', value: 'ERROR' })).toBe(false);
   });
 });

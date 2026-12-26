@@ -51,5 +51,6 @@ export interface TransportAdapter {
   ): void;
   pause?(): void;
   resume?(): void;
+  sendControl?(control: Record<string, unknown>): boolean;
   close(): void;
 }

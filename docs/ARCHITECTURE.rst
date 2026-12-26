@@ -38,3 +38,10 @@ Multi-Worker Server Reality
 Gunicorn and Uvicorn workers do not share in-memory Python queues. The Python SSE helpers
 remain transport-agnostic. Production deployments should use Redis Streams, Kafka, NATS,
 or offset-based file tailing keyed by ``stream_id``.
+
+Binary and Control Extensions
+-----------------------------
+
+Apache Arrow IPC and MessagePack codecs use the shared length-prefix and ring-buffer contracts.
+The WebSocket adapter exposes ``sendControl()`` for dynamic filter updates. The Python package also
+provides cursor-oriented Redis, Kafka, NATS, and file-tail source adapters.

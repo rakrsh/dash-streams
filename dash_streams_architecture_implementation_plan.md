@@ -199,8 +199,8 @@ Python package responsibilities:
 - **Phase 2 — Implemented:** OTel metric/trace adapters, CSV codec, StreamTable, StreamSparkline,
   and raw/base64/length-prefixed binary primitives.
 - **Phase 3 — Implemented at adapter level:** WebSocket, polling, Redis Stream source, file-tail cursor
-  source, and length-prefixed binary framing. Arrow/MessagePack-specific decoders and WebSocket filter
-  control remain format/runtime integrations.
+  source, Kafka/NATS cursor sources, length-prefixed binary framing, Apache Arrow IPC, MessagePack,
+  and WebSocket JSON control messages.
 
 ### Phase 0 — Packaging & Component Harness (`v0.1.0-alpha`)
 

@@ -69,4 +69,6 @@ Phase 2 is implemented with CSV/NDJSON structured tables, bounded sparkline view
 and trace envelope adapters, and binary framing primitives.
 
 Phase 3 is implemented at the transport and server-adapter layer with WebSocket, offset polling,
-length-prefixed/binary framing, Redis Stream source, and file-tail cursor support.
+length-prefixed/binary framing, Redis Stream, Kafka, NATS, and file-tail cursor support.
+Apache Arrow IPC and MessagePack decode support are included, and WebSocket supports JSON control
+messages for dynamic server-side filters.

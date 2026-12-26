@@ -11,4 +11,5 @@ export { WebSocketTransport } from './transports/webSocket';
 export { PollingTransport } from './transports/polling';
 export { StreamTable } from './components/StreamTable.react';
 export { StreamSparkline } from './components/StreamSparkline.react';
+export { ArrowIpcCodec, MessagePackCodec } from './codecs/structuredBinary';
 export * from './types';
