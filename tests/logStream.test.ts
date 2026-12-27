@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { sanitizeAnsi, stripAnsi } from '../src/lib/codecs/ansi';
-import { getVisibleWindow } from '../src/lib/components/LogStream.react';
+import {
+  getScrollControlLabel,
+  getVisibleWindow,
+  isTerminalStreamStatus,
+} from '../src/lib/components/LogStream.react';
 import { mergeThemeStyle } from '../src/lib/theme';
 
 describe('LogStream helpers', () => {
@@ -30,5 +34,19 @@ describe('LogStream helpers', () => {
     expect(style.background).toContain('var(--dash-streams-background)');
     expect(style['--dash-streams-accent']).toBe('#ff6b00');
     expect(style.height).toBe('50vh');
+  });
+
+  it('labels live and paused scroll behavior independently from connection status', () => {
+    expect(getScrollControlLabel('streaming', true)).toBe('Scroll: following');
+    expect(getScrollControlLabel('streaming', false)).toBe('Scroll: paused');
+    expect(getScrollControlLabel('reconnecting', true)).toBe('Scroll: following');
+  });
+
+  it('uses a closed scroll control for terminal stream statuses', () => {
+    expect(getScrollControlLabel('closed', true)).toBe('Scroll: closed');
+    expect(getScrollControlLabel('error', false)).toBe('Scroll: closed');
+    expect(isTerminalStreamStatus('closed')).toBe(true);
+    expect(isTerminalStreamStatus('error')).toBe(true);
+    expect(isTerminalStreamStatus('reconnecting')).toBe(false);
   });
 });
