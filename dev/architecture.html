@@ -292,6 +292,22 @@ or offset-based file tailing keyed by <code class="docutils literal notranslate"
 must persist frame IDs externally and return frames after <code class="docutils literal notranslate"><span class="pre">Last-Event-ID</span></code>. Do not rely on
 Python lists, queues, or process-local dictionaries for fan-out across workers or restarts.</p>
 </section>
+<section id="container-deployment">
+<h2>Container deployment<a class="headerlink" href="#container-deployment" title="Link to this heading">¶</a></h2>
+<p>The repository ships a Linux container image with two Gunicorn workers. The image exposes
+the weather observatory on port 8055 and provides <code class="docutils literal notranslate"><span class="pre">/health</span></code> for liveness probes.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>dash-streams:local<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-p<span class="w"> </span><span class="m">8055</span>:8055<span class="w"> </span>dash-streams:local
+</pre></div>
+</div>
+<p>Configure reverse proxies and load balancers to keep SSE responses streaming:</p>
+<ul class="simple">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">X-Accel-Buffering:</span> <span class="pre">no</span></code> for NGINX.</p></li>
+<li><p>Disable response buffering in CDN or API-gateway layers.</p></li>
+<li><p>Preserve HTTP keep-alive and streaming <code class="docutils literal notranslate"><span class="pre">text/event-stream</span></code> headers.</p></li>
+<li><p>Forward <code class="docutils literal notranslate"><span class="pre">Last-Event-ID</span></code> on reconnect requests.</p></li>
+</ul>
+</section>
 <section id="binary-and-control-extensions">
 <h2>Binary and Control Extensions<a class="headerlink" href="#binary-and-control-extensions" title="Link to this heading">¶</a></h2>
 <p>Apache Arrow IPC and MessagePack codecs use the shared length-prefix and ring-buffer contracts.
@@ -365,6 +381,7 @@ provides cursor-oriented Redis, Kafka, NATS, and file-tail source adapters.</p>
 <li><a class="reference internal" href="#four-layer-pipeline">Four-Layer Pipeline</a></li>
 <li><a class="reference internal" href="#connection-state-machine">Connection State Machine</a></li>
 <li><a class="reference internal" href="#multi-worker-server-reality">Multi-Worker Server Reality</a></li>
+<li><a class="reference internal" href="#container-deployment">Container deployment</a></li>
 <li><a class="reference internal" href="#binary-and-control-extensions">Binary and Control Extensions</a></li>
 <li><a class="reference internal" href="#telemetry-file-and-download-scenarios">Telemetry, File, and Download Scenarios</a></li>
 </ul>
