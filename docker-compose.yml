@@ -1,0 +1,10 @@
+services:
+  dash-streams:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8055:8055"
+    environment:
+      WEATHER_DEBUG: "false"
+    restart: unless-stopped

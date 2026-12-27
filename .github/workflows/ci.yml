@@ -142,10 +142,43 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  container:
+    name: Container (Linux, 2 Gunicorn workers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build container image
+        run: docker build --tag dash-streams:test .
+
+      - name: Start container
+        run: docker run --detach --name dash-streams-test --publish 8055:8055 dash-streams:test
+
+      - name: Wait for container
+        run: |
+          for attempt in $(seq 1 30); do
+            if docker exec dash-streams-test uv run python -c \
+              "import urllib.request; raise SystemExit(0 if urllib.request.urlopen('http://127.0.0.1:8055/health', timeout=2).status == 200 else 1)" >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs dash-streams-test
+          exit 1
+
+      - name: Smoke-test health, home, assets, and SSE
+        run: |
+          docker exec dash-streams-test uv run python /app/scripts/container_smoke.py http://127.0.0.1:8055
+
+      - name: Verify Gunicorn worker count
+        run: |
+          docker exec dash-streams-test uv run python -c \
+            "import glob; workers=sum(open(p).read().strip() == 'gunicorn' for p in glob.glob('/proc/[0-9]*/comm')); raise SystemExit(0 if workers >= 2 else 1)"
+
   trunk-gate:
     name: trunk-gate
     if: always()
-    needs: [quality, distributions, e2e]
+    needs: [quality, distributions, e2e, container]
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI jobs to pass
@@ -153,7 +186,9 @@ jobs:
           QUALITY_RESULT: ${{ needs.quality.result }}
           DISTRIBUTIONS_RESULT: ${{ needs.distributions.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
+          CONTAINER_RESULT: ${{ needs.container.result }}
         run: |
           test "$QUALITY_RESULT" = "success"
           test "$DISTRIBUTIONS_RESULT" = "success"
           test "$E2E_RESULT" = "success"
+          test "$CONTAINER_RESULT" = "success"

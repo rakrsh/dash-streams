@@ -89,6 +89,14 @@ app.title = "Weather Telemetry Observatory — Dash Component Suite"
 register_routes(app.server)
 
 
+@app.server.route("/health")
+def health() -> dict:
+    return {
+        "status": "ok",
+        "service": "dash-streams-weather",
+    }
+
+
 def _component_pills() -> list[html.Span]:
     items = [
         ("dash-openlayers", HAS_OL),
