@@ -280,6 +280,17 @@ render view and a throttled Dash bridge.</p>
 <p>Gunicorn and Uvicorn workers do not share in-memory Python queues. The Python SSE helpers
 remain transport-agnostic. Production deployments should use Redis Streams, Kafka, NATS,
 or offset-based file tailing keyed by <code class="docutils literal notranslate"><span class="pre">stream_id</span></code>.</p>
+<p>Example Gunicorn deployment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gunicorn<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">0</span>.0.0.0:8050<span class="w"> </span>myapp:create_app<span class="o">()</span>
+</pre></div>
+</div>
+<p>Example Uvicorn deployment with ASGI-compatible Dash/Flask adapters:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uvicorn<span class="w"> </span>myapp.asgi:app<span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--port<span class="w"> </span><span class="m">8050</span><span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span>
+</pre></div>
+</div>
+<p>SSE connections may be routed to any worker. For resumable delivery, the stream producer
+must persist frame IDs externally and return frames after <code class="docutils literal notranslate"><span class="pre">Last-Event-ID</span></code>. Do not rely on
+Python lists, queues, or process-local dictionaries for fan-out across workers or restarts.</p>
 </section>
 <section id="binary-and-control-extensions">
 <h2>Binary and Control Extensions<a class="headerlink" href="#binary-and-control-extensions" title="Link to this heading">¶</a></h2>

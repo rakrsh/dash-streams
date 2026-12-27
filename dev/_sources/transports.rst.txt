@@ -40,6 +40,14 @@ Polling
 Polling transport appends ``cursor`` and reads the optional ``X-Stream-Cursor`` or
 ``Last-Event-ID`` response header.
 
+Multi-worker deployment
+-----------------------
+
+SSE cursor state belongs to the browser and the external stream source. Gunicorn and
+Uvicorn may distribute reconnects across workers, so worker-local queues are not a
+durable resume mechanism. Use Redis Streams consumer offsets, Kafka partitions, NATS
+JetStream sequences, or offset-based file tailing for cross-worker delivery.
+
 Backpressure
 ------------
 

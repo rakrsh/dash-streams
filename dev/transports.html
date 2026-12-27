@@ -279,6 +279,13 @@ The browser sends the last resume cursor in <code class="docutils literal notran
 <p>Polling transport appends <code class="docutils literal notranslate"><span class="pre">cursor</span></code> and reads the optional <code class="docutils literal notranslate"><span class="pre">X-Stream-Cursor</span></code> or
 <code class="docutils literal notranslate"><span class="pre">Last-Event-ID</span></code> response header.</p>
 </section>
+<section id="multi-worker-deployment">
+<h2>Multi-worker deployment<a class="headerlink" href="#multi-worker-deployment" title="Link to this heading">¶</a></h2>
+<p>SSE cursor state belongs to the browser and the external stream source. Gunicorn and
+Uvicorn may distribute reconnects across workers, so worker-local queues are not a
+durable resume mechanism. Use Redis Streams consumer offsets, Kafka partitions, NATS
+JetStream sequences, or offset-based file tailing for cross-worker delivery.</p>
+</section>
 <section id="backpressure">
 <h2>Backpressure<a class="headerlink" href="#backpressure" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">drop-oldest</span></code> keeps the newest bounded data.
@@ -346,6 +353,7 @@ The browser sends the last resume cursor in <code class="docutils literal notran
 <li><a class="reference internal" href="#fetch-sse">Fetch SSE</a></li>
 <li><a class="reference internal" href="#websocket">WebSocket</a></li>
 <li><a class="reference internal" href="#polling">Polling</a></li>
+<li><a class="reference internal" href="#multi-worker-deployment">Multi-worker deployment</a></li>
 <li><a class="reference internal" href="#backpressure">Backpressure</a></li>
 </ul>
 </li>

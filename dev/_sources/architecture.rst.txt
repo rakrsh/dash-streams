@@ -39,6 +39,22 @@ Gunicorn and Uvicorn workers do not share in-memory Python queues. The Python SS
 remain transport-agnostic. Production deployments should use Redis Streams, Kafka, NATS,
 or offset-based file tailing keyed by ``stream_id``.
 
+Example Gunicorn deployment:
+
+.. code-block:: bash
+
+   gunicorn --workers 4 --bind 0.0.0.0:8050 myapp:create_app()
+
+Example Uvicorn deployment with ASGI-compatible Dash/Flask adapters:
+
+.. code-block:: bash
+
+   uvicorn myapp.asgi:app --host 0.0.0.0 --port 8050 --workers 4
+
+SSE connections may be routed to any worker. For resumable delivery, the stream producer
+must persist frame IDs externally and return frames after ``Last-Event-ID``. Do not rely on
+Python lists, queues, or process-local dictionaries for fan-out across workers or restarts.
+
 Binary and Control Extensions
 -----------------------------
 
