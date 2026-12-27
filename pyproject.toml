@@ -32,7 +32,10 @@ dev = [
     "pre-commit>=3.7.0",
     "playwright>=1.50",
 ]
-server = ["starlette>=0.37.0"]
+server = [
+    "starlette>=0.37.0",
+    "gunicorn>=23.0.0; sys_platform == 'linux'",
+]
 docs = [
     "furo>=2024.8.6",
     "sphinx>=7.4,<8",

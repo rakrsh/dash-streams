@@ -31,6 +31,16 @@ def test_weather_layout_and_callback_surface(weather_app) -> None:
     assert hasattr(weather_app, "server")
 
 
+def test_weather_health_endpoint(weather_app) -> None:
+    client = weather_app.server.test_client()
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "status": "ok",
+        "service": "dash-streams-weather",
+    }
+
+
 def test_weather_stream_stats_callback_exposes_bounded_metrics(weather_app) -> None:
     module_name = weather_app.server.import_name
     del module_name

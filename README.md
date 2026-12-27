@@ -116,6 +116,27 @@ $env:WEATHER_PORT = "8055"
 uv run --extra ecosystem python examples/app.py
 ```
 
+## Container deployment
+
+Build and run the Linux weather observatory with two Gunicorn workers:
+
+```bash
+docker build -t dash-streams:local .
+docker run --rm -p 8055:8055 dash-streams:local
+```
+
+Or use Compose:
+
+```bash
+docker compose up --build
+```
+
+Container endpoints:
+
+- `http://localhost:8055/` — weather observatory
+- `http://localhost:8055/health` — liveness probe
+- `http://localhost:8055/stream/weather?mode=disconnect` — SSE smoke stream
+
 ## Theme integration
 
 All visual components accept `className`, `style`, `theme`, and `color_scheme`.
