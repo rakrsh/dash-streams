@@ -273,6 +273,9 @@ The browser sends the last resume cursor in <code class="docutils literal notran
 <span class="p">)</span>
 </pre></div>
 </div>
+<p>Unexpected disconnects use bounded exponential backoff with jitter. The transport
+preserves the latest JSON <code class="docutils literal notranslate"><span class="pre">cursor</span></code>, <code class="docutils literal notranslate"><span class="pre">lastCursor</span></code>, or <code class="docutils literal notranslate"><span class="pre">last_cursor</span></code> value and
+restores queued control frames after a successful reconnect.</p>
 </section>
 <section id="polling">
 <h2>Polling<a class="headerlink" href="#polling" title="Link to this heading">¶</a></h2>

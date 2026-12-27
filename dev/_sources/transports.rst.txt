@@ -34,6 +34,10 @@ WebSocket transport supports text and binary messages and optional control frame
        },
    )
 
+Unexpected disconnects use bounded exponential backoff with jitter. The transport
+preserves the latest JSON ``cursor``, ``lastCursor``, or ``last_cursor`` value and
+restores queued control frames after a successful reconnect.
+
 Polling
 -------
 
