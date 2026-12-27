@@ -25,6 +25,10 @@ class FileDownload(Component):
         "speed_bps",
         "effective_mode",
         "error",
+        "className",
+        "style",
+        "theme",
+        "color_scheme",
     ]
 
     def __init__(
@@ -40,7 +44,13 @@ class FileDownload(Component):
         speed_bps: Optional[float] = None,
         effective_mode: Optional[str] = None,
         error: Optional[str] = None,
+        className: Optional[str] = None,
+        style: Optional[Dict[str, Any]] = None,
+        theme: Optional[Dict[str, Any]] = None,
+        color_scheme: str = "auto",
     ) -> None:
+        if color_scheme not in {"auto", "light", "dark"}:
+            raise ValueError("color_scheme must be 'auto', 'light', or 'dark'")
         if mode not in {"auto", "stream", "native"}:
             raise ValueError("mode must be auto, stream, or native")
         if abort_count < 0:
@@ -62,4 +72,8 @@ class FileDownload(Component):
             speed_bps=speed_bps,
             effective_mode=effective_mode,
             error=error,
+            className=className,
+            style=style,
+            theme=theme,
+            color_scheme=color_scheme,
         )

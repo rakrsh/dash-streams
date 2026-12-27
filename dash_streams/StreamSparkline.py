@@ -20,6 +20,10 @@ class StreamSparkline(Component):
         "throttle_ms",
         "status",
         "stats",
+        "className",
+        "style",
+        "theme",
+        "color_scheme",
     ]
 
     def __init__(
@@ -32,7 +36,13 @@ class StreamSparkline(Component):
         throttle_ms: int = 500,
         status: Optional[str] = None,
         stats: Optional[Dict[str, Any]] = None,
+        className: Optional[str] = None,
+        style: Optional[Dict[str, Any]] = None,
+        theme: Optional[Dict[str, Any]] = None,
+        color_scheme: str = "auto",
     ) -> None:
+        if color_scheme not in {"auto", "light", "dark"}:
+            raise ValueError("color_scheme must be 'auto', 'light', or 'dark'")
         if max_points <= 0:
             raise ValueError("max_points must be greater than zero")
         super().__init__(
@@ -44,4 +54,8 @@ class StreamSparkline(Component):
             throttle_ms=throttle_ms,
             status=status,
             stats=stats,
+            className=className,
+            style=style,
+            theme=theme,
+            color_scheme=color_scheme,
         )

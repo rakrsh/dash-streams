@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { StreamThemeProps } from '../types';
+import { mergeThemeStyle } from '../theme';
 
 export interface DownloadDescriptor {
   url: string;
@@ -21,7 +23,7 @@ export function validateFileDownloadDescriptor(
   return descriptor;
 }
 
-export interface FileDownloadProps {
+export interface FileDownloadProps extends StreamThemeProps {
   id: string;
   download: DownloadDescriptor | null;
   mode?: 'auto' | 'stream' | 'native';
@@ -36,6 +38,10 @@ export const FileDownload: React.FC<FileDownloadProps> = ({
   mode = 'auto',
   abort_count = 0,
   progress_throttle_ms = 200,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const controllerRef = useRef<AbortController | null>(null);
@@ -135,7 +141,14 @@ export const FileDownload: React.FC<FileDownloadProps> = ({
     if (abort_count > 0) controllerRef.current?.abort();
   }, [abort_count]);
 
-  return <span id={id} style={{ display: 'none' }} />;
+  return (
+    <span
+      id={id}
+      className={className}
+      data-color-scheme={color_scheme}
+      style={mergeThemeStyle({ style: { display: 'none', ...style }, theme, color_scheme })}
+    />
+  );
 };
 
 export default FileDownload;

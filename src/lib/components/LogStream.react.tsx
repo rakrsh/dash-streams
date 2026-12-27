@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RingBuffer } from '../buffer/ringBuffer';
 import { NdjsonCodec } from '../codecs/ndjson';
 import { FetchSseTransport } from '../transports/fetchSse';
-import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus } from '../types';
+import { OverflowPolicy, StreamEnvelope, StreamStats, StreamStatus, StreamThemeProps } from '../types';
 import { sanitizeAnsi } from '../codecs/ansi';
+import { mergeThemeStyle } from '../theme';
 
 export interface VisibleWindow {
   start: number;
@@ -27,7 +28,16 @@ export function getVisibleWindow(
   };
 }
 
-export interface LogStreamProps {
+export function getScrollControlLabel(status: StreamStatus, follow: boolean): string {
+  if (status === 'closed' || status === 'error') return 'Scroll: closed';
+  return follow ? 'Scroll: following' : 'Scroll: paused';
+}
+
+export function isTerminalStreamStatus(status: StreamStatus): boolean {
+  return status === 'closed' || status === 'error';
+}
+
+export interface LogStreamProps extends StreamThemeProps {
   id: string;
   url: string;
   format?: 'text' | 'ansi' | 'ndjson' | 'raw';
@@ -39,6 +49,7 @@ export interface LogStreamProps {
   height?: string;
   row_height?: number;
   throttle_ms?: number;
+  close_on_done?: boolean;
   setProps?: (props: Partial<LogStreamProps> & { status?: StreamStatus; stats?: StreamStats; last_cursor?: string | null }) => void;
 }
 
@@ -54,6 +65,11 @@ export const LogStream: React.FC<LogStreamProps> = ({
   height = '400px',
   row_height = 18,
   throttle_ms = 500,
+  close_on_done = false,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const [lines, setLines] = useState<StreamEnvelope<unknown>[]>([]);
@@ -62,6 +78,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
   const [follow, setFollow] = useState(true);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(400);
+  const [visibleFrameCount, setVisibleFrameCount] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const transportRef = useRef<FetchSseTransport | null>(null);
   const pausedRef = useRef(paused);
@@ -87,6 +104,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
     const flushUi = () => {
       if (dirty) {
         setLines(buffer.snapshot());
+        setVisibleFrameCount(received);
         dirty = false;
       }
       rafId.current = requestAnimationFrame(flushUi);
@@ -108,7 +126,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
     }, throttle_ms);
 
     transport.connect(
-      { url, headers },
+      { url, headers, closeOnDone: close_on_done },
       {
         onStatus: (nextStatus) => {
           latestStatus = nextStatus;
@@ -119,7 +137,9 @@ export const LogStream: React.FC<LogStreamProps> = ({
           if (cursor) lastCursor = cursor;
 
           if (format === 'ndjson') {
-            for (const env of ndjson.decode(chunk, cursor)) {
+            const decoded = ndjson.decode(chunk, cursor);
+            const complete = decoded.length > 0 ? decoded : ndjson.flush(cursor);
+            for (const env of complete) {
               received += 1;
               totalBytes += env.byteSize;
               const accepted = buffer.push(env);
@@ -174,7 +194,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
       transport.close();
       transportRef.current = null;
     };
-  }, [url, format, headers, max_items, max_bytes, overflow_policy, throttle_ms, setProps]);
+  }, [url, format, headers, max_items, max_bytes, overflow_policy, throttle_ms, close_on_done]);
 
   useEffect(() => {
     if (paused) {
@@ -205,28 +225,88 @@ export const LogStream: React.FC<LogStreamProps> = ({
   }, [visibleLines, follow]);
 
   useEffect(() => {
+    if (isTerminalStreamStatus(status)) setFollow(false);
+  }, [status]);
+
+  useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
     setViewportHeight(element.clientHeight);
   }, [height]);
 
   return (
-    <div id={id} style={{ border: '1px solid #334155', borderRadius: 6, background: '#0f172a', color: '#e2e8f0', fontFamily: 'monospace' }}>
-      <div style={{ display: 'flex', gap: 8, padding: '6px 10px', borderBottom: '1px solid #334155', alignItems: 'center' }}>
-        <span style={{ fontSize: 12, color: status === 'streaming' ? '#4ade80' : '#fbbf24' }}>● {status}</span>
+    <div
+      id={id}
+      className={className}
+      style={mergeThemeStyle({ style, theme, color_scheme })}
+      data-color-scheme={color_scheme}
+    >
+      <div
+        style={{
+          display: 'flex',
+          gap: 8,
+          padding: '6px 10px',
+          borderBottom: '1px solid var(--dash-streams-border)',
+          alignItems: 'center',
+          background: 'color-mix(in srgb, var(--dash-streams-background) 92%, white)',
+        }}
+      >
+        <span
+          style={{
+            fontSize: 12,
+            color: status === 'streaming' ? '#16a34a' : status === 'closed' ? '#64748b' : '#d97706',
+            fontWeight: 600,
+            minWidth: 72,
+          }}
+        >
+          ● {status}
+        </span>
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter logs..."
-          style={{ flex: 1, background: '#1e293b', color: '#f8fafc', border: '1px solid #475569', borderRadius: 4, padding: '2px 6px', fontSize: 12 }}
+          style={{
+            flex: 1,
+            background: 'var(--dash-streams-background)',
+            color: 'var(--dash-streams-foreground)',
+            border: '1px solid var(--dash-streams-border)',
+            borderRadius: 4,
+            padding: '2px 6px',
+            fontSize: 12,
+          }}
         />
         <button
           type="button"
           onClick={() => setFollow((f) => !f)}
-          style={{ fontSize: 12, background: follow ? '#0ea5e9' : '#334155', color: '#fff', border: 'none', borderRadius: 4, padding: '3px 8px', cursor: 'pointer' }}
+          disabled={isTerminalStreamStatus(status)}
+          aria-label={getScrollControlLabel(status, follow)}
+          style={{
+            fontSize: 12,
+            background: isTerminalStreamStatus(status)
+              ? 'var(--dash-streams-border)'
+              : follow
+                ? 'var(--dash-streams-accent)'
+                : 'var(--dash-streams-border)',
+            color: isTerminalStreamStatus(status) ? 'var(--dash-streams-foreground)' : '#fff',
+            border: 'none',
+            borderRadius: 4,
+            padding: '3px 8px',
+            cursor: isTerminalStreamStatus(status) ? 'not-allowed' : 'pointer',
+            opacity: isTerminalStreamStatus(status) ? 0.72 : 1,
+          }}
         >
-          {follow ? 'Following' : 'Paused scroll'}
+          {getScrollControlLabel(status, follow)}
         </button>
+        <span
+          style={{
+            fontSize: 11,
+            color: 'var(--dash-streams-foreground)',
+            opacity: 0.72,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {visibleFrameCount} frames
+        </span>
       </div>
       <div
         ref={containerRef}
@@ -244,7 +324,7 @@ export const LogStream: React.FC<LogStreamProps> = ({
             <div style={{ position: 'absolute', top: windowedLines.start * row_height, left: 0, right: 0 }}>
               {windowedLines.lines.map((env, idx) => (
                 <div
-                  key={env.cursor ?? windowedLines.start + idx}
+                  key={env.cursor ? `${env.cursor}-${windowedLines.start + idx}` : `line-${windowedLines.start + idx}`}
                   style={{ height: row_height, overflow: 'hidden', textOverflow: 'ellipsis' }}
                 >
                   {typeof env.payload === 'string' ? env.payload : JSON.stringify(env.payload)}

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dash-streams"
-version = "0.1.0"
+version = "0.2.dev0"
 description = "General-purpose, telemetry-aware streaming component for Plotly Dash"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -32,7 +32,10 @@ dev = [
     "pre-commit>=3.7.0",
     "playwright>=1.50",
 ]
-server = ["starlette>=0.37.0"]
+server = [
+    "starlette>=0.37.0",
+    "gunicorn>=23.0.0; sys_platform == 'linux'",
+]
 docs = [
     "furo>=2024.8.6",
     "sphinx>=7.4,<8",
@@ -43,6 +46,16 @@ integration = [
     "dash-downloader==0.1.0",
     "opentelemetry-exporter-otlp-proto-http>=1.27",
     "opentelemetry-sdk>=1.27",
+]
+design-systems = [
+    "dash-bootstrap-components>=1.6",
+    "dash-mantine-components>=0.14",
+]
+ecosystem = [
+    "dash-downloader==0.1.0",
+    "dash-echartsx>=0.2.2; python_full_version >= '3.11.5'",
+    "dash-openlayers>=0.2.0; python_full_version >= '3.11.5'",
+    "numpy>=1.26",
 ]
 
 [project.urls]
@@ -63,3 +76,15 @@ testpaths = ["tests"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["dash_streams"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/README.md",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/docs",
+    "/examples",
+    "/src",
+    "/dash_streams",
+    "/tests",
+]

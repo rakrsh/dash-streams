@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 project = "dash-streams"
 copyright = "2026, Ravi Sharma"
 author = "Ravi Sharma"
-release = "0.1.0"
+release = "0.2.dev0"
 
 extensions = [
     "sphinx_copybutton",
@@ -34,6 +34,10 @@ html_theme_options = {
     "source_branch": "main",
     "source_directory": "docs/",
 }
+
+html_static_path = ["_static"]
+html_css_files = ["version-switcher.css"]
+html_js_files = ["version-switcher.js"]
 
 smv_branch_whitelist = r"^main$"
 smv_tag_whitelist = r"^v\d+\.\d+\.\d+$"

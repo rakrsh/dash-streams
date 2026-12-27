@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RingBuffer } from '../buffer/ringBuffer';
 import { CsvCodec } from '../codecs/csv';
 import { NdjsonCodec } from '../codecs/ndjson';
-import { OverflowPolicy, StreamEnvelope } from '../types';
+import { OverflowPolicy, StreamEnvelope, StreamThemeProps } from '../types';
+import { mergeThemeStyle } from '../theme';
 
-export interface StreamTableProps {
+export interface StreamTableProps extends StreamThemeProps {
   id: string;
   url: string;
   format?: 'ndjson' | 'csv';
@@ -13,6 +14,7 @@ export interface StreamTableProps {
   overflow_policy?: OverflowPolicy;
   height?: string;
   throttle_ms?: number;
+  close_on_done?: boolean;
   setProps?: (props: Record<string, unknown>) => void;
 }
 
@@ -25,6 +27,10 @@ export const StreamTable: React.FC<StreamTableProps> = ({
   overflow_policy = 'drop-oldest',
   height = '400px',
   throttle_ms = 500,
+  className,
+  style,
+  theme,
+  color_scheme = 'auto',
   setProps,
 }) => {
   const [rows, setRows] = useState<StreamEnvelope<unknown>[]>([]);
@@ -104,7 +110,7 @@ export const StreamTable: React.FC<StreamTableProps> = ({
       cancelAnimationFrame(raf);
       window.clearInterval(timer);
     };
-  }, [url, format, max_items, max_bytes, overflow_policy, throttle_ms, setProps]);
+  }, [url, format, max_items, max_bytes, overflow_policy, throttle_ms]);
 
   const columns = useMemo(() => {
     const keys = new Set<string>();
@@ -117,14 +123,51 @@ export const StreamTable: React.FC<StreamTableProps> = ({
   }, [rows]);
 
   return (
-    <div id={id} style={{ height, overflow: 'auto', border: '1px solid #334155' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'monospace', fontSize: 12 }}>
-        <thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
+    <div
+      id={id}
+      className={className}
+      data-color-scheme={color_scheme}
+      style={mergeThemeStyle({ style: { height, overflow: 'auto', ...style }, theme, color_scheme })}
+    >
+      {rows.length === 0 && (
+        <div style={{ padding: 16, color: '#64748b', fontSize: 13 }}>
+          Waiting for trace data...
+        </div>
+      )}
+      <table
+        style={{
+          width: '100%',
+          borderCollapse: 'collapse',
+          fontFamily: 'monospace',
+          fontSize: 12,
+          color: 'var(--dash-streams-foreground)',
+        }}
+      >
+        <thead>
+          <tr key="trace-table-header">
+            {columns.map((column) => (
+              <th
+                key={column}
+                style={{
+                  textAlign: 'left',
+                  padding: 6,
+                  borderBottom: '1px solid var(--dash-streams-border)',
+                  background: 'color-mix(in srgb, var(--dash-streams-background) 94%, white)',
+                }}
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.cursor ?? index}>
+            <tr key={row.cursor ? `${row.cursor}-${index}` : `row-${index}`}>
               {columns.map((column) => (
-                <td key={column} style={{ padding: 4, borderTop: '1px solid #334155' }}>
+                <td
+                  key={column}
+                  style={{ padding: 6, borderTop: '1px solid var(--dash-streams-border)' }}
+                >
                   {String((row.payload as Record<string, unknown>)?.[column] ?? '')}
                 </td>
               ))}

@@ -23,6 +23,11 @@ class StreamTable(Component):
         "status",
         "stats",
         "last_cursor",
+        "className",
+        "style",
+        "theme",
+        "color_scheme",
+        "close_on_done",
     ]
 
     def __init__(
@@ -38,7 +43,14 @@ class StreamTable(Component):
         status: Optional[str] = None,
         stats: Optional[Dict[str, Any]] = None,
         last_cursor: Optional[str] = None,
+        className: Optional[str] = None,
+        style: Optional[Dict[str, Any]] = None,
+        theme: Optional[Dict[str, Any]] = None,
+        color_scheme: str = "auto",
+        close_on_done: bool = False,
     ) -> None:
+        if color_scheme not in {"auto", "light", "dark"}:
+            raise ValueError("color_scheme must be 'auto', 'light', or 'dark'")
         if format not in {"ndjson", "csv"}:
             raise ValueError("format must be 'ndjson' or 'csv'")
         super().__init__(
@@ -53,4 +65,9 @@ class StreamTable(Component):
             status=status,
             stats=stats,
             last_cursor=last_cursor,
+            className=className,
+            style=style,
+            theme=theme,
+            color_scheme=color_scheme,
+            close_on_done=close_on_done,
         )

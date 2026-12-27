@@ -100,6 +100,22 @@ def test_wheel_asset_manifest_is_published() -> None:
     assert (package_root / "dash_streams.min.js").is_file()
 
 
+def test_theme_passthrough_across_wrappers() -> None:
+    table = StreamTable(
+        id="table",
+        url="/table",
+        className="dbc-card border",
+        style={"height": "60vh"},
+        theme={"accent": "#ff6b00"},
+        color_scheme="dark",
+    )
+    payload = table.to_plotly_json()["props"]
+    assert payload["className"] == "dbc-card border"
+    assert payload["style"] == {"height": "60vh"}
+    assert payload["theme"] == {"accent": "#ff6b00"}
+    assert payload["color_scheme"] == "dark"
+
+
 def test_structured_view_wrappers() -> None:
     table = StreamTable(id="table", url="/table", format="csv")
     sparkline = StreamSparkline(id="metrics", url="/metrics", max_points=100)

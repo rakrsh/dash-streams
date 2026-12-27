@@ -30,15 +30,19 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          uv sync --extra dev
+          uv sync --extra dev --extra integration --extra server --extra design-systems --extra ecosystem
+          npx playwright install --with-deps chromium
+          uv run playwright install chromium
 
       - name: Run release quality gates
         run: |
           npm test
+          npm run lint
           npm run typecheck
           npm run build
           uv run ruff check .
           uv run python -m pytest -q
+          npm run e2e
           uv build
 
       - name: Verify release metadata
@@ -47,6 +51,13 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_VERSION: ${{ github.event.release.tag_name }}
         run: uv run python -c "import pathlib,sys; tag=sys.argv[1].removeprefix('v'); text=pathlib.Path('pyproject.toml').read_text(); assert f'version = \"{tag}\"' in text" "$RELEASE_TAG"
+
+      - name: Verify clean wheel import
+        run: |
+          uv venv .venv-release
+          uv pip install --python .venv-release/bin/python dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/.venv-release/bin/python" -c "import dash_streams; print(dash_streams.__version__)"
 
   publish:
     if: github.event_name == 'release' && !github.event.release.prerelease
