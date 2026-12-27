@@ -729,6 +729,7 @@ def update_weather_stream_url(station_key: str, mode: str) -> str:
 @app.callback(
     Output("weather-stream-status", "children"),
     Output("weather-stream-status", "className"),
+    Output("weather-stream-stats", "children"),
     Input("weather-log-stream", "status"),
     Input("weather-log-stream", "stats"),
     Input("weather-log-stream", "last_cursor"),
@@ -737,16 +738,26 @@ def update_stream_status(
     status: str | None,
     stats: dict | None,
     last_cursor: str | None,
-) -> tuple[str, str]:
+) -> tuple[str, str, list]:
     stats = stats or {}
     state = status or "idle"
     live_class = "pill pill-live" if state in {"streaming", "connecting"} else "pill pill-warn"
     received = stats.get("received", 0)
     buffered = stats.get("buffered", 0)
+    dropped = stats.get("dropped", 0)
     parse_errors = stats.get("parseErrors", 0)
+    bytes_received = stats.get("bytes", 0)
     cursor = last_cursor or "—"
-    del received, buffered, parse_errors, cursor
-    return state, live_class
+
+    stats_children = [
+        html.Span(f"{received:,} frames", className="stream-stat"),
+        html.Span(f"{buffered:,} / 500 buffered", className="stream-stat"),
+        html.Span(f"{dropped:,} dropped", className="stream-stat"),
+        html.Span(f"{parse_errors:,} parse errors", className="stream-stat"),
+        html.Span(f"{bytes_received:,} bytes", className="stream-stat"),
+        html.Span(f"cursor {cursor}", className="stream-stat"),
+    ]
+    return state, live_class, stats_children
 
 
 clientside_callback(
