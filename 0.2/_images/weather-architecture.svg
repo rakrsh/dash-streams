@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+  <title id="title">Weather observatory architecture</title>
+  <desc id="desc">Open-Meteo producer, SSE transport, OpenLayers map, ECharts chart, LogStream, and downloads.</desc>
+  <rect width="1100" height="420" rx="24" fill="#0b1220"/>
+  <g font-family="Inter,Segoe UI,sans-serif">
+    <rect x="40" y="105" width="150" height="210" rx="16" fill="#111827" stroke="#334155"/>
+    <text x="115" y="145" text-anchor="middle" fill="#e5e7eb" font-size="15" font-weight="700">WEATHER PRODUCER</text>
+    <text x="115" y="190" text-anchor="middle" fill="#93c5fd" font-size="12">Open-Meteo API</text>
+    <text x="115" y="220" text-anchor="middle" fill="#93c5fd" font-size="12">Synthetic fallback</text>
+    <text x="115" y="250" text-anchor="middle" fill="#93c5fd" font-size="12">CSV / NDJSON / SSE</text>
+    <rect x="250" y="105" width="150" height="210" rx="16" fill="#172033" stroke="#334155"/>
+    <text x="325" y="145" text-anchor="middle" fill="#e5e7eb" font-size="15" font-weight="700">ADAPTERS</text>
+    <text x="325" y="190" text-anchor="middle" fill="#38bdf8" font-size="12">SSE transport</text>
+    <text x="325" y="220" text-anchor="middle" fill="#38bdf8" font-size="12">Ring buffer</text>
+    <text x="325" y="250" text-anchor="middle" fill="#38bdf8" font-size="12">Cursor resume</text>
+    <rect x="460" y="105" width="300" height="210" rx="16" fill="#1e293b" stroke="#475569"/>
+    <text x="610" y="145" text-anchor="middle" fill="#e5e7eb" font-size="15" font-weight="700">BROWSER VIEWS</text>
+    <rect x="485" y="175" width="120" height="60" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="545" y="210" text-anchor="middle" fill="#bae6fd" font-size="12">OpenLayers</text>
+    <rect x="615" y="175" width="120" height="60" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="675" y="210" text-anchor="middle" fill="#bae6fd" font-size="12">EChartsX</text>
+    <rect x="485" y="250" width="120" height="60" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="545" y="285" text-anchor="middle" fill="#bae6fd" font-size="12">LogStream</text>
+    <rect x="615" y="250" width="120" height="60" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="675" y="285" text-anchor="middle" fill="#bae6fd" font-size="12">Downloads</text>
+    <rect x="820" y="105" width="240" height="210" rx="16" fill="#10231f" stroke="#166534"/>
+    <text x="940" y="145" text-anchor="middle" fill="#ecfdf5" font-size="15" font-weight="700">THROTTLED DASH</text>
+    <text x="940" y="190" text-anchor="middle" fill="#86efac" font-size="12">status</text>
+    <text x="940" y="220" text-anchor="middle" fill="#86efac" font-size="12">stats</text>
+    <text x="940" y="250" text-anchor="middle" fill="#86efac" font-size="12">lastCursor</text>
+  </g>
+</svg>

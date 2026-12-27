@@ -1,0 +1,36 @@
+.version-switcher {
+  position: relative;
+  display: block;
+  width: auto;
+  box-sizing: border-box;
+  margin: 0 12px 12px;
+  padding: 0;
+}
+
+.version-switcher label {
+  position: static !important;
+  display: block !important;
+  float: none !important;
+  width: 100%;
+  margin: 0 0 6px;
+  color: var(--color-foreground-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.version-switcher select {
+  position: static !important;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid var(--color-sidebar-search-border);
+  border-radius: 8px;
+  background: var(--color-sidebar-background);
+  color: var(--color-foreground-primary);
+  font: inherit;
+  cursor: pointer;
+}
