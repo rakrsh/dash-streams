@@ -31,6 +31,35 @@ def test_weather_layout_and_callback_surface(weather_app) -> None:
     assert hasattr(weather_app, "server")
 
 
+def test_weather_stream_stats_callback_exposes_bounded_metrics(weather_app) -> None:
+    module_name = weather_app.server.import_name
+    del module_name
+
+    import runpy
+
+    namespace = runpy.run_path(str(EXAMPLES / "app.py"))
+    callback = namespace["update_stream_status"]
+    state, css_class, children = callback(
+        "streaming",
+        {
+            "received": 2000,
+            "buffered": 500,
+            "dropped": 1500,
+            "parseErrors": 0,
+            "bytes": 32768,
+        },
+        "2000",
+    )
+
+    assert state == "streaming"
+    assert "pill-live" in css_class
+    labels = [child.children for child in children]
+    assert "2,000 frames" in labels
+    assert "500 / 500 buffered" in labels
+    assert "1,500 dropped" in labels
+    assert "32,768 bytes" in labels
+
+
 @pytest.mark.parametrize(
     ("mode", "expected"),
     [

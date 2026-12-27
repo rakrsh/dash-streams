@@ -114,6 +114,30 @@ test('weather observatory loads and exposes exports and SSE', async ({ page, req
   });
   await expect(page.locator('#weather-stream-status')).toHaveText(/streaming|closed/i);
 
+  await page.locator('#stream-mode-select').click();
+  await page.getByText('Firehose', { exact: true }).click();
+  await expect(page.locator('#weather-stream-status')).toHaveText(/streaming|closed/i, {
+    timeout: 15_000,
+  });
+  await expect(page.locator('#weather-stream-stats').getByText(/500 buffered/)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.locator('#weather-stream-stats').getByText(/frames/).first()).toBeVisible();
+  await expect(page.locator('#weather-stream-stats').getByText(/dropped/)).toBeVisible();
+
+  const firehosePanel = await page.locator('.stream-panel').boundingBox();
+  const firehoseContainer = await page.locator('.weather-log-stream').boundingBox();
+  expect(firehosePanel).not.toBeNull();
+  expect(firehoseContainer).not.toBeNull();
+  expect(firehoseContainer!.height).toBeGreaterThan(200);
+  expect(firehoseContainer!.x).toBeGreaterThanOrEqual(firehosePanel!.x);
+  expect(firehoseContainer!.x + firehoseContainer!.width).toBeLessThanOrEqual(
+    firehosePanel!.x + firehosePanel!.width,
+  );
+
+  await page.locator('#stream-mode-select').click();
+  await page.getByText('Normal SSE', { exact: true }).click();
+
   await expect(page.getByRole('button', { name: /Scroll: (following|paused)/ })).toBeVisible();
 
   await page.locator('#stream-mode-select').click();
