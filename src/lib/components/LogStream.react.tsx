@@ -28,6 +28,15 @@ export function getVisibleWindow(
   };
 }
 
+export function getScrollControlLabel(status: StreamStatus, follow: boolean): string {
+  if (status === 'closed' || status === 'error') return 'Scroll: closed';
+  return follow ? 'Scroll: following' : 'Scroll: paused';
+}
+
+export function isTerminalStreamStatus(status: StreamStatus): boolean {
+  return status === 'closed' || status === 'error';
+}
+
 export interface LogStreamProps extends StreamThemeProps {
   id: string;
   url: string;
@@ -216,6 +225,10 @@ export const LogStream: React.FC<LogStreamProps> = ({
   }, [visibleLines, follow]);
 
   useEffect(() => {
+    if (isTerminalStreamStatus(status)) setFollow(false);
+  }, [status]);
+
+  useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
     setViewportHeight(element.clientHeight);
@@ -265,17 +278,24 @@ export const LogStream: React.FC<LogStreamProps> = ({
         <button
           type="button"
           onClick={() => setFollow((f) => !f)}
+          disabled={isTerminalStreamStatus(status)}
+          aria-label={getScrollControlLabel(status, follow)}
           style={{
             fontSize: 12,
-            background: follow ? 'var(--dash-streams-accent)' : 'var(--dash-streams-border)',
-            color: '#fff',
+            background: isTerminalStreamStatus(status)
+              ? 'var(--dash-streams-border)'
+              : follow
+                ? 'var(--dash-streams-accent)'
+                : 'var(--dash-streams-border)',
+            color: isTerminalStreamStatus(status) ? 'var(--dash-streams-foreground)' : '#fff',
             border: 'none',
             borderRadius: 4,
             padding: '3px 8px',
-            cursor: 'pointer',
+            cursor: isTerminalStreamStatus(status) ? 'not-allowed' : 'pointer',
+            opacity: isTerminalStreamStatus(status) ? 0.72 : 1,
           }}
         >
-          {follow ? 'Following' : 'Paused scroll'}
+          {getScrollControlLabel(status, follow)}
         </button>
         <span
           style={{

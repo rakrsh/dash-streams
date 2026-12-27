@@ -114,6 +114,36 @@ test('weather observatory loads and exposes exports and SSE', async ({ page, req
   });
   await expect(page.locator('#weather-stream-status')).toHaveText(/streaming|closed/i);
 
+  await expect(page.getByRole('button', { name: /Scroll: (following|paused)/ })).toBeVisible();
+
+  await page.locator('#stream-mode-select').click();
+  await page.getByText('Disconnect', { exact: true }).click();
+  await expect(page.locator('#weather-stream-status')).toHaveText('closed', {
+    timeout: 15_000,
+  });
+  await expect(page.getByRole('button', { name: 'Scroll: closed' })).toBeDisabled();
+  await expect(page.getByText('Following', { exact: true })).not.toBeVisible();
+
+  await page.locator('#stream-mode-select').click();
+  await page.getByText('Normal SSE', { exact: true }).click();
+  await expect(page.locator('#weather-stream-status')).toHaveText(/streaming|reconnecting/i, {
+    timeout: 15_000,
+  });
+  await expect(page.getByRole('button', { name: /Scroll: following|Scroll: paused/ })).toBeEnabled();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.stream-panel').scrollIntoViewIfNeeded();
+  const mobilePanel = await page.locator('.stream-panel').boundingBox();
+  const mobileStream = await page.locator('.weather-log-stream').boundingBox();
+  expect(mobilePanel).not.toBeNull();
+  expect(mobileStream).not.toBeNull();
+  expect(mobilePanel!.x).toBeGreaterThanOrEqual(0);
+  expect(mobilePanel!.x + mobilePanel!.width).toBeLessThanOrEqual(390);
+  expect(mobileStream!.x).toBeGreaterThanOrEqual(mobilePanel!.x);
+  expect(mobileStream!.x + mobileStream!.width).toBeLessThanOrEqual(
+    mobilePanel!.x + mobilePanel!.width,
+  );
+
   const csv = await request.get('http://127.0.0.1:8055/api/weather/export.csv?station=pune&days=1');
   expect(csv.status()).toBe(200);
 
