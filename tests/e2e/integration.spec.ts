@@ -82,6 +82,102 @@ test('streams bench does not call hooks from a duplicate React instance', async 
   expect(errors.join('\n')).not.toContain('Cannot read properties of null');
 });
 
+test('WebSocket transport reconnects after an unexpected close', async ({ page }) => {
+  await page.addInitScript(() => {
+    class MockWebSocket {
+      static OPEN = 1;
+      readyState = 0;
+      onopen: (() => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      sent: string[] = [];
+      closeCalls = 0;
+      static instances: MockWebSocket[] = [];
+
+      constructor(public url: string) {
+        MockWebSocket.instances.push(this);
+        setTimeout(() => {
+          this.readyState = MockWebSocket.OPEN;
+          this.onopen?.();
+        }, 5);
+      }
+
+      send(payload: string) {
+        this.sent.push(payload);
+      }
+
+      close() {
+        this.closeCalls += 1;
+        this.readyState = 3;
+        this.onclose?.();
+      }
+    }
+
+    (window as unknown as { MockWebSocket: typeof MockWebSocket }).MockWebSocket = MockWebSocket;
+    (window as unknown as { WebSocket: typeof MockWebSocket }).WebSocket = MockWebSocket;
+  });
+
+  await page.goto('http://127.0.0.1:8054/');
+  const result = await page.evaluate(async () => {
+    const bundle = (
+      window as unknown as {
+        dash_streams?: {
+          WebSocketTransport: new () => {
+            connect: (
+              config: Record<string, unknown>,
+              handlers: {
+                onChunk: (chunk: string, cursor?: string) => void;
+                onStatus: (status: string, error?: string) => void;
+              },
+            ) => void;
+            close: () => void;
+            sendControl: (control: Record<string, unknown>) => boolean;
+          };
+        };
+      }
+    ).dash_streams;
+    if (!bundle) throw new Error('dash_streams bundle is unavailable');
+
+    const transport = new bundle.WebSocketTransport();
+    const statuses: string[] = [];
+    transport.connect(
+      {
+        url: 'ws://localhost/events',
+        lastCursor: '41',
+        initialBackoffMs: 5,
+        maxBackoffMs: 20,
+        maxRetries: 2,
+      },
+      {
+        onChunk: () => undefined,
+        onStatus: (status) => statuses.push(status),
+      },
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const mockWebSocket = (
+      window as unknown as {
+        MockWebSocket: {
+          instances: Array<{ onclose: (() => void) | null }>;
+        };
+      }
+    ).MockWebSocket;
+    mockWebSocket.instances[0].onclose?.();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    transport.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return statuses;
+  });
+
+  expect(result).toEqual(expect.arrayContaining([
+    'connecting',
+    'streaming',
+    'reconnecting',
+    'closed',
+  ]));
+});
+
 test('standalone downloader bench exposes download edge routes', async ({ request }) => {
   for (const route of ['/download/small', '/download/large', '/download/unicode-name', '/download/empty']) {
     const response = await request.get(`http://127.0.0.1:8053${route}`);

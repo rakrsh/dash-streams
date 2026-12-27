@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CsvCodec } from '../src/lib/codecs/csv';
 import { Base64Codec, LengthPrefixedCodec, RawCodec } from '../src/lib/codecs/binary';
 import { toMetricEnvelope, toTraceEnvelope } from '../src/lib/codecs/otel';
@@ -9,6 +9,12 @@ import { tableFromArrays, tableToIPC } from 'apache-arrow';
 import { fromOtlpJson, fromOtlpTraceJson } from '../src/lib/codecs/otel';
 import { FileStreamTransport } from '../src/lib/transports/fileStream';
 import { validateFileDownloadDescriptor } from '../src/lib/components/FileDownload.react';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('structured and binary codecs', () => {
   it('parses split CSV chunks and quoted commas', () => {
@@ -163,29 +169,117 @@ describe('fallback transports', () => {
     expect(fetchMock.mock.calls[0][0]).toContain('cursor=41');
   });
 
-  it('WebSocket transport closes and reports closed state', () => {
-    const close = vi.fn();
-    const send = vi.fn();
-    const WebSocketMock = class {
+  it('WebSocket transport reconnects, restores cursor and control frames', async () => {
+    vi.useFakeTimers();
+    const sockets: Array<{
+      readyState: number;
+      onopen: (() => void) | null;
+      onclose: (() => void) | null;
+      onerror: (() => void) | null;
+      onmessage: ((event: MessageEvent) => void) | null;
+      send: ReturnType<typeof vi.fn>;
+      close: ReturnType<typeof vi.fn>;
+    }> = [];
+    class WebSocketMock {
       static OPEN = 1;
       readyState = 1;
       onopen: (() => void) | null = null;
-      onerror: (() => void) | null = null;
       onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
       onmessage: ((event: MessageEvent) => void) | null = null;
-      close = close;
-      send = send;
-    };
+      send = vi.fn();
+      close = vi.fn(() => {
+        this.readyState = 3;
+      });
+      constructor(_url: string) {
+        sockets.push(this);
+      }
+    }
     vi.stubGlobal('WebSocket', WebSocketMock);
 
     const transport = new WebSocketTransport();
     const statuses: string[] = [];
-    transport.connect({ url: 'ws://localhost/events' }, {
-      onChunk: () => undefined,
-      onStatus: (status) => statuses.push(status),
-    });
+    const chunks: Array<{ chunk: string; cursor?: string }> = [];
+    transport.connect(
+      {
+        url: 'ws://localhost/events',
+        lastCursor: '41',
+        initialBackoffMs: 10,
+        maxBackoffMs: 100,
+        maxRetries: 3,
+      },
+      {
+        onChunk: (chunk, cursor) => chunks.push({ chunk: String(chunk), cursor }),
+        onStatus: (status) => statuses.push(status),
+      },
+    );
+
+    sockets[0].onopen?.();
+    transport.sendControl({ type: 'filter', value: 'ERROR' });
+    sockets[0].onmessage?.({ data: '{"cursor":"42","value":1}' } as MessageEvent);
+    sockets[0].onclose?.();
+
+    await vi.advanceTimersByTimeAsync(100);
+    sockets[1].onopen?.();
+
+    expect(statuses).toEqual(expect.arrayContaining(['connecting', 'streaming', 'reconnecting']));
+    expect(chunks).toEqual([{ chunk: '{"cursor":"42","value":1}', cursor: '42' }]);
+    expect(sockets[1].send).toHaveBeenCalledWith('{"type":"resume","cursor":"42"}');
+    expect(sockets[1].send).toHaveBeenCalledWith('{"type":"filter","value":"ERROR"}');
     transport.close();
-    expect(close).toHaveBeenCalled();
-    expect(transport.sendControl({ type: 'filter', value: 'ERROR' })).toBe(false);
+    expect(statuses.at(-1)).toBe('closed');
+    vi.useRealTimers();
+  });
+
+  it('WebSocket transport stops after retry exhaustion', async () => {
+    vi.useFakeTimers();
+    const sockets: Array<{
+      readyState: number;
+      onopen: (() => void) | null;
+      onclose: (() => void) | null;
+      onerror: (() => void) | null;
+      onmessage: ((event: MessageEvent) => void) | null;
+      send: ReturnType<typeof vi.fn>;
+      close: ReturnType<typeof vi.fn>;
+    }> = [];
+    class WebSocketMock {
+      static OPEN = 1;
+      readyState = 3;
+      onopen: (() => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      send = vi.fn();
+      close = vi.fn();
+      constructor(_url: string) {
+        sockets.push(this);
+      }
+    }
+    vi.stubGlobal('WebSocket', WebSocketMock);
+
+    const transport = new WebSocketTransport();
+    const statuses: string[] = [];
+    transport.connect(
+      {
+        url: 'ws://localhost/events',
+        initialBackoffMs: 10,
+        maxBackoffMs: 20,
+        maxRetries: 2,
+      },
+      {
+        onChunk: () => undefined,
+        onStatus: (status, error) => statuses.push(error ? `${status}:${error}` : status),
+      },
+    );
+
+    sockets[0].onclose?.();
+    await vi.advanceTimersByTimeAsync(20);
+    sockets[1].onclose?.();
+    await vi.advanceTimersByTimeAsync(40);
+    sockets[2].onclose?.();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(statuses).toContain('reconnecting');
+    expect(statuses.at(-1)).toBe('error:WebSocket reconnection retries exhausted');
+    vi.useRealTimers();
   });
 });
