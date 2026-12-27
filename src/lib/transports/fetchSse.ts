@@ -107,13 +107,8 @@ export class FetchSseTransport implements TransportAdapter {
           for (const frame of frames) {
             if (frame.id) this.lastCursor = frame.id;
             if (frame.retryMs !== undefined) this.serverRetryMs = frame.retryMs;
-          }
-
-          for (const line of text.split(/\r?\n/)) {
-            if (line.startsWith('id:')) {
-              this.lastCursor = line.slice(3).trim();
-            } else if (line.startsWith('data:') && !this.paused) {
-              handlers.onChunk(line.slice(5).trimStart(), this.lastCursor ?? undefined);
+            if (frame.data && !this.paused) {
+              handlers.onChunk(frame.data, frame.id ?? this.lastCursor ?? undefined);
             }
           }
         }
