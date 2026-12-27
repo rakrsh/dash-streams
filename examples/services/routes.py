@@ -16,7 +16,7 @@ except ImportError:
 
 try:
     from dash_streams import SseEvent, format_sse
-    from dash_streams.sse import format_heartbeat
+    from dash_streams.sse import format_heartbeat, parse_last_event_id
 
     HAS_STREAMS = True
 except ImportError:
@@ -24,6 +24,9 @@ except ImportError:
 
     def format_heartbeat(comment: str = "keepalive") -> str:
         return f": {comment}\n\n"
+
+    def parse_last_event_id(headers: dict, query: dict) -> str:
+        return str(headers.get("Last-Event-ID") or query.get("cursor") or "0")
 
 
 def _sse_frame(event_id: str, event: str, payload: dict | str) -> str:
@@ -137,7 +140,8 @@ def register_routes(server) -> None:
     def stream_weather() -> Response:
         station = request.args.get("station", "pune")
         mode = request.args.get("mode", "normal")
-        cursor = int(request.headers.get("Last-Event-ID", "0") or "0")
+        cursor_value = parse_last_event_id(request.headers, request.args) or "0"
+        cursor = int(cursor_value) if cursor_value.isdigit() else 0
 
         def generate():
             base = fetch_weather(station, forecast_days=1)

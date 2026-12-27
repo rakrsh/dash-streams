@@ -107,6 +107,39 @@ def test_weather_exports_and_sse_routes(weather_app) -> None:
     assert "keepalive-proxy" in malformed_body
 
 
+def test_weather_sse_isolated_instances_resume_last_event_id_independently() -> None:
+    first_app = load_weather_app()
+    second_app = load_weather_app()
+    first_client = first_app.server.test_client()
+    second_client = second_app.server.test_client()
+
+    first = first_client.get(
+        "/stream/weather?station=pune&mode=disconnect",
+        headers={"Last-Event-ID": "41"},
+    )
+    assert first.status_code == 200
+    first_body = first.get_data(as_text=True)
+
+    second = second_client.get(
+        "/stream/weather?station=pune&mode=disconnect",
+        headers={"Last-Event-ID": "100"},
+    )
+
+    assert second.status_code == 200
+    second_body = second.get_data(as_text=True)
+    assert "id: 42" in first_body
+    assert "id: 44" in first_body
+    assert "id: 101" in second_body
+    assert "id: 103" in second_body
+
+    invalid_cursor = second_client.get(
+        "/stream/weather?station=pune&mode=disconnect",
+        headers={"Last-Event-ID": "not-a-cursor"},
+    )
+    assert invalid_cursor.status_code == 200
+    assert "id: 1" in invalid_cursor.get_data(as_text=True)
+
+
 def test_weather_synthetic_fallback_is_deterministic() -> None:
     from examples.services.weather_client import STATIONS, _synthetic_weather
 
