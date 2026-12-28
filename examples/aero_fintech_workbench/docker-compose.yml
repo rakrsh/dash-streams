@@ -1,0 +1,11 @@
+services:
+  aero-fintech:
+    build:
+      context: ../..
+      dockerfile: examples/aero_fintech_workbench/Dockerfile
+    ports:
+      - "8056:8056"
+    environment:
+      DASH_DEBUG: "false"
+      AERO_PORT: "8056"
+    restart: unless-stopped
