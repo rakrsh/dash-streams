@@ -7,4 +7,5 @@ services:
       - "8055:8055"
     environment:
       WEATHER_DEBUG: "false"
+      DASH_STREAMS_DEMO: "${DASH_STREAMS_DEMO:-weather}"
     restart: unless-stopped

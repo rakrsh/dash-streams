@@ -36,6 +36,29 @@ def test_stream_app_routes_and_layout() -> None:
     assert app.layout is not None
 
 
+def test_streaming_comparison_demo() -> None:
+    module = load_module("example_streaming_comparison", "app_streaming_comparison_demo.py")
+    app = module.create_app()
+    client = app.server.test_client()
+
+    snapshot = client.get("/api/aeroscope/snapshot?limit=20")
+    assert snapshot.status_code == 200
+    assert snapshot.json["received"] == 20
+
+    stream = client.get("/stream/aeroscope?mode=normal")
+    assert stream.status_code == 200
+    assert "text/event-stream" in stream.headers["Content-Type"]
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json["status"] == "ok"
+    callback_outputs = set(app.callback_map)
+    assert "scope-theme-store.data" in callback_outputs
+    assert "..scope-app.className...scope-theme-select.value.." in callback_outputs
+    assert "scope-page.children" in callback_outputs
+    assert app.layout is not None
+
+
 @pytest.mark.parametrize(
     ("route", "status"),
     [
