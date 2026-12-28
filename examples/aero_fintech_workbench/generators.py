@@ -148,16 +148,34 @@ def route_result(
     gate_code: str,
     operational_ld: float,
     fuel_flow_id: str,
+    waypoint: str | None = None,
+    airport_coordinates: dict | None = None,
 ) -> dict:
-    distances = {
-        ("BOM", "LHR"): 7210,
-        ("BOM", "JFK"): 12600,
-        ("LHR", "JFK"): 5540,
-        ("SIN", "NRT"): 5330,
-        ("DXB", "SIN"): 5890,
-        ("NRT", "LHR"): 9560,
-    }
-    distance = distances.get((origin, destination), distances.get((destination, origin), 6500))
+    airport_coordinates = airport_coordinates or {}
+
+    def haversine(code_a: str, code_b: str) -> float:
+        point_a = airport_coordinates.get(code_a)
+        point_b = airport_coordinates.get(code_b)
+        if not point_a or not point_b:
+            return 6500.0
+        lat_a = math.radians(point_a["lat"])
+        lat_b = math.radians(point_b["lat"])
+        delta_lat = lat_b - lat_a
+        delta_lon = math.radians(point_b["lon"] - point_a["lon"])
+        hav = (
+            math.sin(delta_lat / 2) ** 2
+            + math.cos(lat_a) * math.cos(lat_b) * math.sin(delta_lon / 2) ** 2
+        )
+        return 6371.0 * 2 * math.atan2(math.sqrt(hav), math.sqrt(1 - hav))
+
+    route_codes = [origin]
+    if waypoint:
+        route_codes.append(waypoint)
+    route_codes.append(destination)
+    distance = sum(
+        haversine(route_codes[index], route_codes[index + 1])
+        for index in range(len(route_codes) - 1)
+    )
     block_time = distance / 810 + 0.75
     baseline_fuel = distance * 5.15
     efficiency_delta = max(-20.0, (operational_ld - 22.0) * 1.6)
