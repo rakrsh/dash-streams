@@ -102,10 +102,6 @@ def app_layout() -> html.Div:
             dcc.Store(id="dt-custom-cost-store", data=[]),
             dcc.Store(id="dt-snapshot-store", data=[]),
             dcc.Store(
-                id="dt-solver-history",
-                data={"iteration": [], "residual": [], "damping": []},
-            ),
-            dcc.Store(
                 id="dt-market-history",
                 data={"progress": [], "p10": [], "p50": [], "p90": []},
             ),
@@ -331,68 +327,6 @@ def register_callbacks(app: Dash) -> None:
         return time.strftime("%H:%M:%S UTC")
 
     @app.callback(
-        Output("dt-solver-stream-chart", "figure"),
-        Input("dt-solver-history-tick", "n_intervals"),
-        State("digital-thread-store", "data"),
-    )
-    def solver_stream_chart(n_intervals, state):
-        state = state or initial_state()
-        iterations = list(range(1, 121))
-        residual = [
-            max(1e-6, 0.42 * (1 - index / 120) ** 2)
-            for index in iterations
-        ]
-        damping = [
-            0.018 + index / 120 * 0.012
-            for index in iterations
-        ]
-        progress = 120
-        sim = state.get("step2_sim", {})
-        if sim:
-            residual = [
-                max(1e-6, 0.42 * (1 - index / 120) ** 2)
-                for index in iterations
-            ]
-            damping = [
-                sim.get("flutter_margin_pct", 18.4) / 100 * (0.018 + index / 120 * 0.012)
-                for index in iterations
-            ]
-
-        figure = go.Figure()
-        figure.add_trace(
-            go.Scatter(
-                x=iterations[:progress],
-                y=residual,
-                mode="lines",
-                name="Residual norm",
-                line={"color": "#67d8ea", "width": 2},
-            )
-        )
-        figure.add_trace(
-            go.Scatter(
-                x=iterations[:progress],
-                y=damping,
-                mode="lines",
-                name="Flutter damping",
-                yaxis="y2",
-                line={"color": "#78dda8", "width": 2},
-            )
-        )
-        figure.update_layout(
-            template="plotly_dark",
-            height=230,
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            margin={"l": 44, "r": 44, "t": 18, "b": 36},
-            showlegend=True,
-            legend={"orientation": "h", "y": 1.12},
-            xaxis={"title": "Iteration"},
-            yaxis={"title": "Residual"},
-            yaxis2={"title": "Damping", "overlaying": "y", "side": "right"},
-        )
-        return figure
-
-    @app.callback(
         Output("dt-market-stream-chart", "figure"),
         Input("dt-market-history-tick", "n_intervals"),
         State("digital-thread-store", "data"),
@@ -575,7 +509,6 @@ def register_callbacks(app: Dash) -> None:
     @app.callback(
         Output("digital-thread-store", "data"),
         Output("dt-solver-status", "children"),
-        Output("dt-solver-history-tick", "disabled"),
         Input("dt-run-solver", "n_clicks"),
         State("dt-mach", "value"),
         State("dt-altitude", "value"),
@@ -612,7 +545,7 @@ def register_callbacks(app: Dash) -> None:
         state["metadata"]["stale_flags"]["step3"] = True
         state["metadata"]["stale_flags"]["step4"] = True
         state["metadata"]["stale_flags"]["step5"] = True
-        return state, "Solver complete — 625 operating points evaluated", True
+        return state, "Solver complete — 625 operating points evaluated"
 
     @app.callback(
         Output("dt-solver-stream", "url"),
@@ -1772,51 +1705,55 @@ def simulation_page() -> html.Section:
                                 className="dt-btn dt-btn-primary",
                             ),
                             html.Div(id="dt-solver-status", className="dt-solver-status"),
+                            html.Div(
+                                "RESULTING OPERATING POINT",
+                                className="dt-kicker dt-section-kicker",
+                            ),
+                            html.Div(
+                                id="dt-solver-metrics",
+                                className="dt-metric-grid dt-metric-grid-left",
+                            ),
                         ],
                     ),
                     html.Div(
-                        className="dt-solver-panel",
+                        className="dt-simulation-workspace",
                         children=[
                             html.Div(
-                                className="dt-panel-head",
+                                className="dt-solver-panel",
                                 children=[
-                                    html.Div("LIVE SOLVER CHANNEL", className="dt-kicker"),
-                                    html.Div("25 × 25 sweep", className="dt-tag"),
+                                    html.Div(
+                                        className="dt-panel-head",
+                                        children=[
+                                            html.Div("LIVE SOLVER CHANNEL", className="dt-kicker"),
+                                            html.Div("25 × 25 sweep", className="dt-tag"),
+                                        ],
+                                    ),
+                                    stream,
                                 ],
                             ),
-                            stream,
-                            html.Div(id="dt-solver-metrics", className="dt-metric-grid"),
-                            dcc.Graph(
-                                id="dt-solver-stream-chart",
-                                className="dt-stream-chart",
-                                config={"responsive": True, "displayModeBar": False},
+                            html.Div(
+                                className="dt-simulation-charts",
+                                children=[
+                                    html.Div(
+                                        [
+                                            html.Div("DRAG POLAR", className="dt-kicker"),
+                                            dcc.Graph(id="dt-drag-polar", className="dt-chart"),
+                                        ],
+                                        className="dt-chart-panel",
+                                    ),
+                                    html.Div(
+                                        [
+                                            html.Div("FLUTTER STABILITY", className="dt-kicker"),
+                                            dcc.Graph(
+                                                id="dt-flutter-map",
+                                                className="dt-chart",
+                                            ),
+                                        ],
+                                        className="dt-chart-panel",
+                                    ),
+                                ],
                             ),
-                            dcc.Interval(
-                                id="dt-solver-history-tick",
-                                interval=1000,
-                                n_intervals=0,
-                                disabled=True,
-                            ),
                         ],
-                    ),
-                ],
-            ),
-            html.Div(
-                className="dt-simulation-charts",
-                children=[
-                    html.Div(
-                        [
-                            html.Div("DRAG POLAR", className="dt-kicker"),
-                            dcc.Graph(id="dt-drag-polar", className="dt-chart"),
-                        ],
-                        className="dt-chart-panel",
-                    ),
-                    html.Div(
-                        [
-                            html.Div("FLUTTER STABILITY", className="dt-kicker"),
-                            dcc.Graph(id="dt-flutter-map", className="dt-chart"),
-                        ],
-                        className="dt-chart-panel",
                     ),
                 ],
             ),
@@ -1982,7 +1919,7 @@ def finance_page() -> html.Section:
             max_bytes=2 * 1024 * 1024,
             overflow_policy="drop-oldest",
             throttle_ms=500,
-            height="180px",
+            height="120px",
             close_on_done=True,
         )
         if HAS_STREAMS
@@ -2065,6 +2002,14 @@ def finance_page() -> html.Section:
                                 n_clicks=0,
                                 className="dt-btn dt-btn-primary dt-full-btn",
                             ),
+                            html.Div(
+                                "MODEL OUTPUT",
+                                className="dt-kicker dt-section-kicker",
+                            ),
+                            html.Div(
+                                id="dt-finance-metrics",
+                                className="dt-metric-grid dt-metric-grid-left",
+                            ),
                         ],
                     ),
                     html.Div(
@@ -2077,13 +2022,12 @@ def finance_page() -> html.Section:
                                     html.Div("P10 / P50 / P90", className="dt-tag"),
                                 ],
                             ),
-                            market_stream,
-                            html.Div(id="dt-finance-metrics", className="dt-metric-grid"),
                             dcc.Graph(
                                 id="dt-market-stream-chart",
                                 className="dt-stream-chart",
                                 config={"responsive": True, "displayModeBar": False},
                             ),
+                            market_stream,
                             dcc.Interval(
                                 id="dt-market-history-tick",
                                 interval=1000,
