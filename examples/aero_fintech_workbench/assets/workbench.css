@@ -566,7 +566,28 @@ body {
 .dt-metric-value { font-family: "Syne", sans-serif; font-size: 21px; }
 .dt-metric-label { margin-top: 5px; color: var(--dt-muted); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
 
-.dt-simulation-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; }
+.dt-simulation-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.dt-simulation-workspace {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.dt-metric-grid-left {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 8px;
+}
+.dt-metric-grid-left .dt-metric-card {
+  min-height: 72px;
+  padding: 9px;
+}
+.dt-metric-grid-left .dt-metric-value {
+  font-size: 17px;
+}
 .dt-solver-panel { overflow: hidden; }
 .dt-solver-panel .dt-metric-grid { padding: 10px; }
 .dt-simulation-charts, .dt-finance-charts {
@@ -575,10 +596,10 @@ body {
   gap: 12px;
   margin-top: 12px;
 }
-.dt-chart { height: 360px !important; }
+.dt-chart { height: 320px !important; }
 .dt-chart-panel {
   min-width: 0;
-  min-height: 410px;
+  min-height: 370px;
   padding: 12px;
   overflow: hidden;
   background: var(--dt-panel);
@@ -615,6 +636,27 @@ body {
 
 .dt-finance-layout { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 12px; }
 .dt-finance-panel { overflow: hidden; }
+.dt-finance-layout .dt-metric-grid-left {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+  overflow: visible;
+}
+.dt-finance-layout .dt-metric-grid-left .dt-metric-card {
+  min-height: 72px;
+  padding: 9px;
+}
+.dt-finance-layout .dt-metric-grid-left .dt-metric-value {
+  font-size: 17px;
+}
+.dt-finance-panel .dt-metric-grid {
+  padding: 10px 10px 4px;
+  margin-top: 0;
+}
+.dt-finance-panel .dt-stream-chart {
+  height: 320px;
+  margin: 8px 10px 10px;
+}
 .dt-finance-panel .dt-stream-chart {
   width: calc(100% - 20px);
   min-width: 0;
@@ -738,6 +780,7 @@ body {
   .dt-audit-panel,
   .dt-metric-grid,
   .dt-docs-grid { grid-template-columns: 1fr; }
+  .dt-metric-grid-left { grid-template-columns: 1fr 1fr; }
   .dt-cad-graph, .dt-route-map { height: 430px !important; }
   .dt-workflow-controls { position: sticky; bottom: 72px; z-index: 10; }
 }
