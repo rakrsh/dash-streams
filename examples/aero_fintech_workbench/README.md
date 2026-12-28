@@ -38,6 +38,14 @@ uv run gunicorn --workers 2 --bind 0.0.0.0:8056 examples.aero_fintech_workbench.
 The app uses session storage and deterministic synthetic engines. It has no external API or broker
 dependency and is safe to run behind Gunicorn in a container.
 
+## Financial model scope
+
+The Monte Carlo panel is an illustrative screening model, not a valuation or investment
+advice engine. It currently uses independent synthetic samples and simplified cash-flow
+assumptions. It does not implement a discounted 15-year cash-flow schedule, correlated
+stochastic processes, or an audited accounting model. Replace `generators.py` and the finance
+callback with a validated time-series, WACC, and cash-flow model before decision use.
+
 ## Docker
 
 ```powershell
@@ -87,7 +95,7 @@ The app runs standalone by default:
 - Aerodynamics uses a deterministic surrogate for clean and contaminated L/D.
 - Flutter margins are derived from span, contamination, and GLA mode.
 - Routes use airport coordinates and synthetic great-circle fuel logic.
-- Fleet finance uses 5,000 correlated synthetic Monte Carlo paths.
+- Fleet finance uses 5,000 independent illustrative synthetic Monte Carlo paths.
 
 Replace `generators.py` and the stream routes with production solvers or data services without
 changing the state schema or page-level callback contracts.

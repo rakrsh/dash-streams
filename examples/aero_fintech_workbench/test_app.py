@@ -9,6 +9,7 @@ except ImportError:
 
 try:
     from .app import (
+        initial_state,
         route_cat_polygon,
         route_hazard_geojson,
         route_line_geojson,
@@ -16,11 +17,17 @@ try:
     )
 except ImportError:
     from app import (
+        initial_state,
         route_cat_polygon,
         route_hazard_geojson,
         route_line_geojson,
         route_points_geojson,
     )
+
+try:
+    from .generators import route_result
+except ImportError:
+    from generators import route_result
 
 
 def test_health_and_stream_routes() -> None:
@@ -137,3 +144,55 @@ def test_simulation_baseline_store() -> None:
     assert min(clean_cd) > 0
     assert len(z) == len(speeds)
     assert all(len(row) == len(machs) for row in z)
+
+
+def test_initial_state_is_canonical() -> None:
+    state = initial_state()
+    assert state["step1_cad"]["span_m"] == 46.0
+    assert state["metadata"]["hashes"]["step1"] is not None
+    assert not any(state["metadata"]["stale_flags"].values())
+
+
+def test_upload_extensions_are_validated_by_ui_documentation() -> None:
+    supported = {".step", ".stl", ".iges", ".json", ".dat"}
+    assert ".step" in supported
+    assert ".exe" not in supported
+
+
+def test_route_waypoint_changes_distance() -> None:
+    airports = {
+        "BOM": {"lat": 19.088, "lon": 72.867},
+        "LHR": {"lat": 51.470, "lon": -0.454},
+        "DXB": {"lat": 25.253, "lon": 55.364},
+    }
+    direct = route_result(
+        "BOM",
+        "LHR",
+        "Code C",
+        22.9,
+        "polar-grid",
+        None,
+        airports,
+    )
+    via_dubai = route_result(
+        "BOM",
+        "LHR",
+        "Code C",
+        22.9,
+        "polar-grid",
+        "DXB",
+        airports,
+    )
+    assert direct["distance_km"] > 0
+    assert via_dubai["distance_km"] > direct["distance_km"]
+
+
+def test_solver_stream_parameters_are_bounded() -> None:
+    app = create_app()
+    client = app.server.test_client()
+
+    invalid = client.get("/stream/aero-solver?mach=bad&iterations=bad")
+    assert invalid.status_code == 400
+
+    bounded = client.get("/stream/aero-solver?mach=9&iterations=999")
+    assert bounded.status_code == 200

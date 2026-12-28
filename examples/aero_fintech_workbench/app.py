@@ -7,7 +7,7 @@ import os
 import time
 
 import plotly.graph_objects as go
-from dash import Dash, Input, Output, State, dcc, html
+from dash import Dash, Input, Output, State, dcc, html, no_update
 from flask import Response
 
 try:
@@ -95,32 +95,7 @@ def app_layout() -> html.Div:
             dcc.Location(id="dt-location", refresh=False),
             dcc.Store(
                 id="digital-thread-store",
-                data={
-                    "metadata": {
-                        "session_id": "standalone-session",
-                        "active_step": 1,
-                        "hashes": {"step1": None, "step2": None, "step3": None, "step4": None},
-                        "stale_flags": {
-                            "step2": False,
-                            "step3": False,
-                            "step4": False,
-                            "step5": False,
-                        },
-                    },
-                    "step1_cad": {},
-                    "step2_sim": {
-                        "cruise_ld_clean": 24.8,
-                        "cruise_ld_operational": 22.9,
-                        "optimal_mach": 0.79,
-                        "optimal_altitude_ft": 37000,
-                        "max_operating_mach_mmo": 0.82,
-                        "flutter_margin_pct": 18.4,
-                        "fuel_flow_lookup_id": "polar-grid-1950",
-                    },
-                    "step3_gis": {},
-                    "step4_fin": {},
-                    "snapshots": [],
-                },
+                data=initial_state(),
                 storage_type="session",
             ),
             dcc.Store(id="dt-theme-store", data="midnight", storage_type="local"),
@@ -257,8 +232,15 @@ def register_routes(app: Dash) -> None:
 
     @app.server.route("/stream/aero-solver")
     def aero_solver() -> Response:
-        mach = float(__import__("flask").request.args.get("mach", "0.79"))
-        count = int(__import__("flask").request.args.get("iterations", "120"))
+        from flask import request
+
+        try:
+            mach = float(request.args.get("mach", "0.79"))
+            count = int(request.args.get("iterations", "120"))
+        except (TypeError, ValueError):
+            return Response("Invalid stream parameters", status=400)
+        mach = min(0.86, max(0.72, mach))
+        count = min(120, max(1, count))
 
         def generate():
             for index in range(count):
@@ -626,6 +608,7 @@ def register_callbacks(app: Dash) -> None:
         state["step2_sim"] = payload
         hash_value = payload_hash(payload)
         state["metadata"]["hashes"]["step2"] = hash_value
+        state["metadata"]["stale_flags"]["step2"] = False
         state["metadata"]["stale_flags"]["step3"] = True
         state["metadata"]["stale_flags"]["step4"] = True
         state["metadata"]["stale_flags"]["step5"] = True
@@ -787,10 +770,13 @@ def register_callbacks(app: Dash) -> None:
             cad["icao_gate_code"],
             operational_ld,
             sim.get("fuel_flow_lookup_id", "polar-grid"),
+            waypoint,
+            AIRPORTS,
         )
         state["step3_gis"] = route
         hash_value = payload_hash(route)
         state["metadata"]["hashes"]["step3"] = hash_value
+        state["metadata"]["stale_flags"]["step3"] = False
         state["metadata"]["stale_flags"]["step4"] = True
         state["metadata"]["stale_flags"]["step5"] = True
 
@@ -999,6 +985,7 @@ def register_callbacks(app: Dash) -> None:
         )
         state["step4_fin"] = fin
         state["metadata"]["hashes"]["step4"] = payload_hash(fin)
+        state["metadata"]["stale_flags"]["step4"] = False
         state["metadata"]["stale_flags"]["step5"] = True
 
         metrics = [
@@ -1185,13 +1172,28 @@ def register_callbacks(app: Dash) -> None:
 
     @app.callback(
         Output("dt-download", "data"),
+        Output("dt-snapshot-status", "children"),
         Input("dt-export-dossier", "n_clicks"),
         State("digital-thread-store", "data"),
         State("dt-snapshot-store", "data"),
         State("dt-lead-notes", "value"),
+        State("dt-signoff-gates", "value"),
         prevent_initial_call=True,
     )
-    def export_dossier(n_clicks, state, snapshots, notes):
+    def export_dossier(n_clicks, state, snapshots, notes, gates):
+        state = state or initial_state()
+        stale = [
+            flag
+            for flag, value in state["metadata"]["stale_flags"].items()
+            if value
+        ]
+        required_gates = {"flutter", "gate", "p10"}
+        gates = set(gates or [])
+        if stale:
+            return no_update, "Export blocked: downstream state is stale"
+        if required_gates - gates:
+            missing = ", ".join(sorted(required_gates - gates))
+            return no_update, f"Export blocked: sign-off gates missing: {missing}"
         report = {
             "project": "Aero-FinTech Digital Thread",
             "generated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -1199,9 +1201,12 @@ def register_callbacks(app: Dash) -> None:
             "digital_thread": state,
             "snapshots": snapshots,
         }
-        return dcc.send_string(
-            json.dumps(report, indent=2),
-            "aero_fintech_digital_thread.json",
+        return (
+            dcc.send_string(
+                json.dumps(report, indent=2),
+                "aero_fintech_digital_thread.json",
+            ),
+            "Digital-thread dossier exported",
         )
 
     @app.callback(
@@ -1215,9 +1220,23 @@ def register_callbacks(app: Dash) -> None:
         state = state or initial_state()
         if contents is None:
             return "No CAD or airfoil file loaded", state
+        allowed = {".step", ".stl", ".iges", ".json", ".dat"}
+        suffix = ("." + filename.rsplit(".", 1)[-1].lower()) if filename and "." in filename else ""
+        if suffix not in allowed:
+            return "Unsupported CAD format. Use STEP, STL, IGES, JSON, or DAT.", state
+        try:
+            payload = contents.split(",", 1)[1]
+            import base64
+            decoded = base64.b64decode(payload)
+        except (IndexError, ValueError, TypeError):
+            return "Upload could not be decoded", state
+        if len(decoded) > 5 * 1024 * 1024:
+            return "Upload exceeds the 5 MB prototype limit", state
         cad = state["step1_cad"] or calculate_step1(initial_geometry())
         cad["mesh_asset_id"] = f"upload-{payload_hash({'filename': filename})[:12]}"
         cad["uploaded_filename"] = filename
+        cad["uploaded_bytes"] = len(decoded)
+        cad["ingestion_status"] = "metadata-linked"
         state["step1_cad"] = cad
         state["metadata"]["stale_flags"]["step2"] = True
         state["metadata"]["stale_flags"]["step3"] = True
@@ -1241,6 +1260,8 @@ def register_callbacks(app: Dash) -> None:
         if n_clicks and name:
             cost_store.append({"name": name, "amount": float(amount or 0)})
             state["custom_cost_lines"] = cost_store
+            state["metadata"]["stale_flags"]["step4"] = True
+            state["metadata"]["stale_flags"]["step5"] = True
         rows = [
             html.Div(
                 [
@@ -1283,7 +1304,8 @@ def calculate_step1(payload: dict) -> dict:
 
 
 def initial_state() -> dict:
-    return {
+    cad = calculate_step1(initial_geometry())
+    state = {
         "metadata": {
             "session_id": "standalone-session",
             "active_step": 1,
@@ -1295,13 +1317,15 @@ def initial_state() -> dict:
                 "step5": False,
             },
         },
-        "step1_cad": calculate_step1(initial_geometry()),
+        "step1_cad": cad,
         "step2_sim": {},
         "step3_gis": {},
         "step4_fin": {},
         "snapshots": [],
         "custom_cost_lines": [],
     }
+    state["metadata"]["hashes"]["step1"] = payload_hash(initial_geometry())
+    return state
 
 
 def stale_banner(state: dict) -> str:
@@ -1676,6 +1700,7 @@ def simulation_page() -> html.Section:
             overflow_policy="drop-oldest",
             throttle_ms=500,
             height="220px",
+            close_on_done=True,
         )
         if HAS_STREAMS
         else html.Div("Solver stream adapter unavailable", className="dt-unavailable")
@@ -1958,6 +1983,7 @@ def finance_page() -> html.Section:
             overflow_policy="drop-oldest",
             throttle_ms=500,
             height="180px",
+            close_on_done=True,
         )
         if HAS_STREAMS
         else html.Div("Monte Carlo stream adapter unavailable", className="dt-unavailable")
@@ -1969,8 +1995,8 @@ def finance_page() -> html.Section:
                 "04",
                 "QUANTITATIVE FINANCE",
                 "Fleet economics & risk",
-                "Model acquisition, fuel, carbon, maintenance, "
-                "and gate penalties over a 15-year horizon.",
+                "Illustrative acquisition, fuel, carbon, maintenance, "
+                "and gate-risk screening for candidate comparison.",
             ),
             html.Div(
                 className="dt-finance-layout",
