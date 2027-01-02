@@ -380,14 +380,14 @@ wheels = [
 
 [[package]]
 name = "dash-echartsx"
-version = "0.2.2"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dash" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e5/5d/13ff75b4cf6dbfe967bcac06ce9e1dc497455ac748c7f5e4ce577a996365/dash_echartsx-0.2.2.tar.gz", hash = "sha256:34597575d0c3cf4740fb51d0f67f8b379d60642f7d821ba7ebcd9118fbb44805", size = 3808823, upload-time = "2026-12-05T05:46:37.517Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/54/b2fe56a6a242d22d69d0a117e565601b4785b635602e226f9a806f334a07/dash_echartsx-0.3.0.tar.gz", hash = "sha256:92915f832cfcb83733703db654e51ff9a4abc5823269821a05280e804057d942", size = 3833442, upload-time = "2026-12-27T12:28:32.798Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/bf/29f53d048713e554c02736768091c1eaa7f0eab35e9d8f9eb6e072be856b/dash_echartsx-0.2.2-py3-none-any.whl", hash = "sha256:41454b72ea41d5de9dac2d69a6ad818bc750bab556ad8eeb98e4a25072ef8002", size = 1327320, upload-time = "2026-12-05T05:46:35.572Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/30/b5b4613afa25b358ed9458f360c8fb4aa4888601bd092462ebd1634a6569/dash_echartsx-0.3.0-py3-none-any.whl", hash = "sha256:bab910d9fd292cc855d386f5b8cf11db2c520f9089644f7770770b8e929f7a5f", size = 1327367, upload-time = "2026-12-27T12:28:31.502Z" },
 ]
 
 [[package]]
